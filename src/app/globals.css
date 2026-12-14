@@ -249,3 +249,16 @@ h1, h2, h3, h4, .font-heading {
   border-bottom: 1px solid var(--color-border);
   animation: slideDownHeader 0.28s ease-out;
 }
+
+/* ───────── Admin panel (light, minimal) ───────── */
+@layer components {
+  .admin-input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-primary focus:ring-2 focus:ring-slate-200;
+  }
+  .admin-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-primary-light disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .admin-card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+}

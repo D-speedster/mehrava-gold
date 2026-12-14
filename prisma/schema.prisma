@@ -217,22 +217,25 @@ enum Role {
 }
 
 model User {
-  id        Int               @id @default(autoincrement())
-  mobile    String            @unique
-  email     String?           @unique
-  fullName  String?
-  role      Role              @default(CUSTOMER)
-  sessions  Session[]
-  wishlist  WishlistItem[]
-  inquiries Inquiry[]
-  usedGold  UsedGoldRequest[]
-  carts     Cart[]
-  orders    Order[]
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id           Int               @id @default(autoincrement())
+  mobile       String            @unique
+  email        String?           @unique
+  fullName     String?
+  role         Role              @default(CUSTOMER)
+  /// scrypt hash for panel login (ADMIN / OPERATOR); customers sign in with OTP.
+  passwordHash String?
+  sessions     Session[]
+  wishlist     WishlistItem[]
+  inquiries    Inquiry[]
+  usedGold     UsedGoldRequest[]
+  carts        Cart[]
+  orders       Order[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 }
 
 model Session {
+  /// SHA-256 of the session token; the token itself lives only in the user's cookie.
   id        String   @id
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

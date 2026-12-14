@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, type LucideIcon } from "lucide-react";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+// Sections are added here as each admin phase is built.
+const NAV: NavItem[] = [{ href: "/admin", label: "داشبورد", icon: LayoutDashboard }];
+
+export function AdminNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="space-y-1">
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 transition ${
+              active ? "bg-brand-primary text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

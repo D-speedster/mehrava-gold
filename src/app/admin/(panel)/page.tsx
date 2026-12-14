@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { toPersianDigits } from "@/lib/persian";
+import { prisma } from "@/server/db";
+import { requirePanelUser } from "@/server/auth/session";
+
+export const metadata: Metadata = { title: "داشبورد" };
+
+export default async function AdminDashboardPage() {
+  const user = await requirePanelUser();
+
+  const [published, drafts, categories, newInquiries, newUsedGold] = await Promise.all([
+    prisma.product.count({ where: { status: "PUBLISHED" } }),
+    prisma.product.count({ where: { status: "DRAFT" } }),
+    prisma.category.count(),
+    prisma.inquiry.count({ where: { status: "NEW" } }),
+    prisma.usedGoldRequest.count({ where: { status: "NEW" } }),
+  ]);
+
+  const stats = [
+    { label: "محصولات منتشرشده", value: published },
+    { label: "پیش‌نویس‌ها", value: drafts },
+    { label: "دسته‌بندی‌ها", value: categories },
+    { label: "استعلام‌های جدید", value: newInquiries },
+    { label: "درخواست‌های طلای کارکرده", value: newUsedGold },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-heading-bold text-slate-900">داشبورد</h1>
+        <p className="text-xs text-slate-500 mt-1">خوش آمدید{user.fullName ? `، ${user.fullName}` : ""}.</p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        {stats.map((s) => (
+          <div key={s.label} className="admin-card p-4">
+            <div className="text-xs text-slate-500">{s.label}</div>
+            <div className="text-2xl font-bold text-slate-900 mt-1">{toPersianDigits(s.value)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

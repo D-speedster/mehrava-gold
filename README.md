@@ -34,6 +34,16 @@ CREATE ROLE mehrava LOGIN PASSWORD 'mehrava_dev' CREATEDB;  -- CREATEDB برای
 CREATE DATABASE mehrava OWNER mehrava;
 ```
 
+## پنل مدیریت
+
+آدرس: `/admin`. برای ساخت حساب مدیر یا اپراتور (یا تغییر رمز) در ترمینال اجرا کنید:
+
+```bash
+npm run admin:create
+```
+
+شماره موبایل، نام، نقش و رمز (حداقل ۱۰ کاراکتر، بدون نمایش) پرسیده می‌شود. تغییر رمز، همه‌ی نشست‌های قبلی آن کاربر را می‌بندد.
+
 ## دستورها
 
 | دستور | کار |
