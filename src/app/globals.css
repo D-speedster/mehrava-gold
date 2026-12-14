@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("/fonts/IRANYekanXFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Alibaba";
+  src: url("/fonts/Alibaba-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AlibabaBold";
+  src: url("/fonts/Alibaba-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Centralized MehrAva Deep Teal & Muted Gold Color System */
+:root {
+  --color-brand-primary: #062b35;
+  --color-brand-primary-dark: #041e25;
+  --color-brand-primary-light: #0a3f4d;
+  --color-brand-secondary: #c8a66a;
+  --color-brand-secondary-dark: #b08c4f;
+  --color-brand-secondary-light: #d8be8e;
+
+  --color-surface-page: #062b35;
+  --color-surface-subtle: #041e25;
+  --color-surface-elevated: #0a3845;
+  --color-surface-card: #ffffff;
+
+  --color-text-heading: #ffffff;
+  --color-text-body: #e7eeee;
+  --color-text-muted: #a8bcc0;
+  --color-text-on-dark: #e7eeee;
+
+  --color-border: rgba(200, 166, 106, 0.22);
+
+  --pls-container-width: 1396px;
+  --pls-sticky-header-height: 68px;
+}
+
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "IRANYekanX", Tahoma, Arial, sans-serif;
+  color: var(--color-text-body);
+  background-color: var(--color-surface-page);
+  font-size: 15px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: "Alibaba", "IRANYekanX", Tahoma, sans-serif;
+}
+
+.font-heading-bold {
+  font-family: "AlibabaBold", "Alibaba", "IRANYekanX", Tahoma, sans-serif;
+}
+
+.pls-container {
+  width: 100%;
+  max-width: var(--pls-container-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+/* Live Gold Bar — preserved from mehrava-live-gold/assets/css/front.css */
+.mehrava-gold-bar {
+  direction: rtl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 16px;
+  background: #fbf9f0;
+  border-bottom: 1px solid #e8e0c8;
+  font-family: "IRANYekanX", Tahoma, Arial, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #333333;
+  white-space: nowrap;
+  z-index: 60;
+}
+
+.mgb-label {
+  color: #8a7a30;
+  font-weight: 700;
+}
+
+.mgb-price {
+  color: #333333;
+  font-weight: 600;
+}
+
+.mgb-stale-label {
+  color: #b45309;
+  font-size: 0.72rem;
+  margin-right: 4px;
+}
+
+.mgb-no-rate {
+  color: #999999;
+}
+
+.mgb-change-up {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.mgb-change-down {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.mgb-change-zero {
+  color: #999999;
+}
+
+.mgb-time {
+  color: #777777;
+}
+
+.mgb-sep {
+  color: #c8bea0;
+}
+
+@media (max-width: 768px) {
+  .mehrava-gold-bar {
+    justify-content: center;
+    overflow-x: auto;
+    padding: 6px 12px;
+    font-size: 0.74rem;
+  }
+  .mgb-change-sep,
+  .mgb-change,
+  .mgb-time,
+  .mgb-time-sep {
+    display: none;
+  }
+}
+
+/* Alukas Product Card Hover Behavior — White Card on Dark Teal Page */
+.pls-product-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-card);
+  color: #062b35;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.pls-product-inner:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.pls-product-image {
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+  aspect-ratio: 1 / 1;
+}
+
+.pls-product-image .front-image {
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+.pls-product-image .hover-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.6s ease;
+}
+
+.pls-product-inner:hover .pls-product-image .hover-image {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1.03);
+}
+
+.pls-product-inner:hover .pls-product-image .front-image {
+  transform: scale(1.03);
+}
+
+.pls-product-buttons {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.pls-product-inner:hover .pls-product-buttons {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 1024px) {
+  .pls-product-buttons {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideDownHeader {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.pls-header-sticked {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: var(--color-brand-primary);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid var(--color-border);
+  animation: slideDownHeader 0.28s ease-out;
+}
