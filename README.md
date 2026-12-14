@@ -9,7 +9,12 @@
 - PostgreSQL + Prisma
 - Vitest
 
-## راه‌اندازی
+## اجرای سریع (ویندوز)
+
+روی `start.cmd` دابل‌کلیک کنید. به ترتیب: ساخت `.env` (اگر نباشد)، نصب وابستگی‌ها (اگر lockfile عوض شده باشد)، اعمال migrationها، seed (فقط وقتی دیتابیس خالی است)، build (فقط وقتی کد عوض شده باشد)، اجرای سایت و باز کردن مرورگر روی `http://localhost:3000`.
+با بستن پنجره، سایت متوقف می‌شود. پیش‌نیاز: Node.js 18+ و PostgreSQL در حال اجرا.
+
+## راه‌اندازی دستی
 
 ```bash
 npm ci
@@ -43,8 +48,9 @@ CREATE DATABASE mehrava OWNER mehrava;
 ```
 prisma/        اسکیمای دیتابیس و seed
 public/        تصاویر و فونت‌ها
+scripts/       اسکریپت اجرای سریع
 src/app/       صفحه‌ها و API
 src/components/
-src/server/    موتور قیمت‌گذاری و نرخ‌ها
+src/server/    کاتالوگ، موتور قیمت‌گذاری و نرخ‌ها
 tests/
 ```
