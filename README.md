@@ -13,11 +13,20 @@
 
 ```bash
 npm ci
-cp .env.example .env.local   # مقدارها را تنظیم کنید
-npm run db:up                # PostgreSQL با Docker
+cp .env.example .env         # مقدارها را تنظیم کنید (Prisma فقط .env را می‌خواند)
+npm run db:up                # PostgreSQL با Docker — یا PostgreSQL نصب‌شده‌ی محلی، پایین را ببینید
 npm run db:migrate
 npm run db:seed
 npm run dev
+```
+
+### PostgreSQL محلی (بدون Docker)
+
+با کاربر `postgres` یک بار اجرا کنید:
+
+```sql
+CREATE ROLE mehrava LOGIN PASSWORD 'mehrava_dev' CREATEDB;  -- CREATEDB برای shadow database در prisma migrate dev
+CREATE DATABASE mehrava OWNER mehrava;
 ```
 
 ## دستورها
