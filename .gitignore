@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# TypeScript
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Environment (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Local npm settings (registry mirror, retries)
+.npmrc
+
+# Uploaded files (used-gold photos)
+/storage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Vercel / deploy
+.vercel
