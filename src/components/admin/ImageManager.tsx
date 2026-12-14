@@ -59,16 +59,23 @@ export function ImageManager({ productId, images }: { productId: number; images:
                 <span className="absolute top-1.5 right-1.5 text-[10px] rounded bg-brand-primary text-white px-1.5 py-0.5">اصلی</span>
               )}
               <div className="absolute inset-x-0 bottom-0 p-1.5 flex justify-between gap-1 bg-gradient-to-t from-black/40 to-transparent">
-                <form action={moveProductImage} className="flex gap-1">
-                  <input type="hidden" name="imageId" value={img.id} />
-                  {/* RTL: "up" (earlier) is to the right */}
-                  <button name="dir" value="up" disabled={i === 0} className={iconBtn} aria-label="جلوتر">
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button name="dir" value="down" disabled={i === images.length - 1} className={iconBtn} aria-label="عقب‌تر">
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                  </button>
-                </form>
+                {/* One form per direction (the clicked button's value is not reliably sent). RTL: earlier is to the right. */}
+                <div className="flex gap-1">
+                  <form action={moveProductImage}>
+                    <input type="hidden" name="imageId" value={img.id} />
+                    <input type="hidden" name="dir" value="up" />
+                    <button disabled={i === 0} className={iconBtn} aria-label="جلوتر">
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                  <form action={moveProductImage}>
+                    <input type="hidden" name="imageId" value={img.id} />
+                    <input type="hidden" name="dir" value="down" />
+                    <button disabled={i === images.length - 1} className={iconBtn} aria-label="عقب‌تر">
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
                 <form
                   action={deleteProductImage}
                   onSubmit={(e) => {
