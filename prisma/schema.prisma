@@ -1,0 +1,467 @@
+// MehrAva — data model (replaces WordPress / WooCommerce).
+// Money is always stored as integer TOMAN (BigInt). Conversion to rial happens only at the payment gateway.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Catalog ─────────────────────────
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Pricing mode — mirrors `_mehrava_gold_pricing_mode`.
+enum PricingMode {
+  STANDARD // fixed price (fixedPrice)
+  JEWELRY // live gold formula (weight × rate + wage + overhead + profit)
+  COIN // live coin rate + adjustment
+}
+
+enum WageType {
+  NONE
+  PERCENT
+  FIXED
+  COMBINED
+}
+
+enum WageFixedBasis {
+  PER_PIECE
+  PER_GRAM
+}
+
+enum ProfitBase {
+  SUBTOTAL
+  GOLD_VALUE
+}
+
+enum CoinType {
+  EMAMI_FULL
+  BAHAR_FULL
+  HALF
+  QUARTER
+}
+
+enum AdjustmentType {
+  NONE
+  FIXED
+  PERCENT
+  COMBINED
+}
+
+model Product {
+  id               Int           @id @default(autoincrement())
+  sku              String        @unique
+  slug             String        @unique
+  /// Old WordPress permalink slug, for 301 redirects.
+  legacySlug       String?       @unique
+  title            String
+  shortDescription String?
+  description      String?
+  status           ProductStatus @default(DRAFT)
+  categoryId       Int?
+  category         Category?     @relation(fields: [categoryId], references: [id])
+  isFeatured       Boolean       @default(false)
+  isNew            Boolean       @default(false)
+  stockQuantity    Int?
+  inStock          Boolean       @default(true)
+
+  /// Supplier caption / approximate weight text (e.g. "۱.۸ الی ۲.۵ گرم") — display only.
+  weightText      String?
+  approxWeightMin Decimal? @db.Decimal(10, 3)
+  approxWeightMax Decimal? @db.Decimal(10, 3)
+  sourceCaption   String?
+
+  // ── Pricing (one row per product; null field = use store default, 0 = explicit zero) ──
+  pricingMode    PricingMode    @default(JEWELRY)
+  fixedPrice     BigInt?
+  weightGrams    Decimal?       @db.Decimal(10, 3)
+  carat          Int            @default(18)
+  wageType       WageType?
+  wagePercent    Decimal?       @db.Decimal(6, 3)
+  wageFixed      BigInt?
+  wageFixedBasis WageFixedBasis @default(PER_PIECE)
+  overhead       BigInt?
+  profitBase     ProfitBase?
+  profitPercent  Decimal?       @db.Decimal(6, 3)
+  profitFixed    BigInt?
+  coinType       CoinType?
+  coinAdjType    AdjustmentType @default(NONE)
+  coinAdjFixed   BigInt?
+  coinAdjPercent Decimal?       @db.Decimal(6, 3)
+
+  images        ProductImage[]
+  attributes    ProductAttribute[]
+  wishlistItems WishlistItem[]
+  inquiries     Inquiry[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([status, categoryId])
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+model ProductAttribute {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  value     String
+
+  @@index([productId])
+  @@index([name, value])
+}
+
+// ───────────────────────── Store settings & rates ─────────────────────────
+
+/// Single-row settings table (id = 1). Mirrors `mehrava_gold_*` options.
+model StoreSettings {
+  id                 Int        @id @default(1)
+  rateMode           String     @default("manual") // manual | auto
+  rateProvider       String     @default("oneapi") // oneapi | talasanj
+  /// Unit the provider returns: toman | rial | unknown (unknown = never used for display/purchase)
+  providerUnit       String     @default("unknown")
+  fetchIntervalMin   Int        @default(30)
+  maxRateAgeMin      Int        @default(120)
+  cartPriceTtlMin    Int        @default(15)
+  headerRateEnabled  Boolean    @default(true)
+  buyEnabled         Boolean    @default(false)
+  coinBuyEnabled     Boolean    @default(false)
+  showPriceDetail    Boolean    @default(false)
+  defaultWageType    WageType   @default(PERCENT)
+  defaultWagePercent Decimal    @default(7) @db.Decimal(6, 3)
+  defaultWageFixed   BigInt     @default(0)
+  defaultOverhead    BigInt     @default(0)
+  defaultProfitBase  ProfitBase @default(SUBTOTAL)
+  defaultProfitPct   Decimal    @default(0) @db.Decimal(6, 3)
+  defaultProfitFixed BigInt     @default(0)
+  roundTo            Int        @default(1000)
+  updatedAt          DateTime   @updatedAt
+}
+
+/// Every gold rate ever recorded (auto fetch or manual). Latest row per kind is the current rate.
+model GoldRate {
+  id                 Int       @id @default(autoincrement())
+  provider           String // oneapi | talasanj | manual
+  /// Toman per gram of 18k gold.
+  rate               BigInt
+  changePct          Float?
+  sourceTime         DateTime?
+  sourceTimeVerified Boolean   @default(false)
+  isManual           Boolean   @default(false)
+  setByUserId        Int?
+  fetchedAt          DateTime  @default(now())
+
+  @@index([provider, fetchedAt])
+}
+
+model CoinRate {
+  id                 Int       @id @default(autoincrement())
+  coinType           CoinType
+  provider           String
+  rate               BigInt // toman per coin
+  sourceTime         DateTime?
+  sourceTimeVerified Boolean   @default(false)
+  isManual           Boolean   @default(false)
+  fetchedAt          DateTime  @default(now())
+
+  @@index([coinType, fetchedAt])
+}
+
+model RateFetchLog {
+  id        Int      @id @default(autoincrement())
+  provider  String
+  status    String // success | error
+  error     String?
+  source    String // cron | manual | test
+  createdAt DateTime @default(now())
+}
+
+// ───────────────────────── Users ─────────────────────────
+
+enum Role {
+  CUSTOMER
+  OPERATOR
+  ADMIN
+}
+
+model User {
+  id        Int               @id @default(autoincrement())
+  mobile    String            @unique
+  email     String?           @unique
+  fullName  String?
+  role      Role              @default(CUSTOMER)
+  sessions  Session[]
+  wishlist  WishlistItem[]
+  inquiries Inquiry[]
+  usedGold  UsedGoldRequest[]
+  carts     Cart[]
+  orders    Order[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model OtpCode {
+  id        Int      @id @default(autoincrement())
+  mobile    String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([mobile, createdAt])
+}
+
+model WishlistItem {
+  userId    Int
+  productId Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+// ───────────────────────── Gallery inquiries (buyEnabled = false) ─────────────────────────
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  RESERVED
+  CLOSED
+}
+
+model Inquiry {
+  id        Int           @id @default(autoincrement())
+  productId Int?
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  userId    Int?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName  String
+  mobile    String
+  message   String?
+  /// "product" | "contact"
+  kind      String        @default("product")
+  status    InquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ───────────────────────── Used gold purchase (from alukas-child/inc/used-gold) ─────────────────────────
+
+enum UsedGoldStatus {
+  NEW
+  REVIEWING
+  NEED_INFO
+  PENDING_OFFER
+  OFFER_SENT
+  ACCEPTED
+  REJECTED
+  PENDING_DELIVERY
+  FINAL_EVAL
+  PENDING_PAYMENT
+  COMPLETED
+  CANCELLED
+}
+
+model UsedGoldRequest {
+  id            Int            @id @default(autoincrement())
+  trackingToken String         @unique
+  userId        Int?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status        UsedGoldStatus @default(NEW)
+
+  fullName       String
+  mobile         String
+  city           String?
+  jewelryType    String // ring | necklace | bracelet | earrings | set | other
+  purity         String // 18k | 24k | unknown
+  approxWeight   Decimal? @db.Decimal(10, 3)
+  condition      String? // like_new | good | damaged
+  hasStones      String? // yes | no | not_sure
+  deliveryMethod String? // in_person | coordinated_delivery
+  description    String?
+  customerNotes  String?
+
+  offerAmount      BigInt?
+  offerNotes       String?
+  offerSentAt      DateTime?
+  offerExpiresAt   DateTime?
+  customerResponse String? // accepted | rejected
+  respondedAt      DateTime?
+  finalWeight      Decimal?  @db.Decimal(10, 3)
+  finalPrice       BigInt?
+  completedAt      DateTime?
+
+  submitIpHash String?
+  photos       UsedGoldPhoto[]
+  events       UsedGoldEvent[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([mobile])
+}
+
+model UsedGoldPhoto {
+  id        Int             @id @default(autoincrement())
+  requestId Int
+  request   UsedGoldRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  path      String
+  mime      String
+  sizeBytes Int
+  createdAt DateTime        @default(now())
+
+  @@index([requestId])
+}
+
+/// Status history + internal notes + customer responses (replaces _mgb_status_history / _mgb_internal_notes JSON).
+model UsedGoldEvent {
+  id         Int             @id @default(autoincrement())
+  requestId  Int
+  request    UsedGoldRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type       String // status | note | offer | response
+  fromStatus UsedGoldStatus?
+  toStatus   UsedGoldStatus?
+  note       String?
+  actorId    Int? // null = customer/system
+  createdAt  DateTime        @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+// ───────────────────────── Cart & orders (buyEnabled = true) ─────────────────────────
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    Int?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id            Int       @id @default(autoincrement())
+  cartId        String
+  cart          Cart      @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity      Int       @default(1)
+  /// Locked unit price (toman) and the full calculation snapshot.
+  lockedPrice   BigInt?
+  priceSnapshot Json?
+  lockedAt      DateTime?
+  expiresAt     DateTime?
+  /// Customer must confirm when the re-calculated price differs from what they saw.
+  needsConfirm  Boolean   @default(false)
+
+  @@unique([cartId, productId])
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  READY
+  COMPLETED
+  CANCELLED
+  FAILED
+  REFUNDED
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  number        String      @unique
+  userId        Int?
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status        OrderStatus @default(PENDING_PAYMENT)
+  fullName      String
+  mobile        String
+  province      String?
+  city          String?
+  address       String?
+  postalCode    String?
+  notes         String?
+  subtotal      BigInt
+  shippingTotal BigInt      @default(0)
+  total         BigInt
+  items         OrderItem[]
+  payments      Payment[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  orderId       Int
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     Int?
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sku           String
+  title         String
+  quantity      Int
+  unitPrice     BigInt
+  lineTotal     BigInt
+  /// Pricing snapshot at checkout (replaces _mehrava_gold_* order item meta).
+  priceSnapshot Json?
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  gateway    String // zibal
+  amountRial BigInt
+  trackId    String?  @unique
+  refNumber  String?
+  status     String // init | success | failed
+  raw        Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
