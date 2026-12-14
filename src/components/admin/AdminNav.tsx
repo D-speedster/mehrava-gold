@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, Gem, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Coins, FolderTree, Gem, LayoutDashboard, type LucideIcon } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -15,6 +15,7 @@ const NAV: NavItem[] = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/rates", label: "نرخ طلا", icon: Coins },
   { href: "/admin/products", label: "محصولات", icon: Gem },
+  { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree },
 ];
 
 export function AdminNav() {

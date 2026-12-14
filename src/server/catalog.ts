@@ -137,7 +137,7 @@ export const listCategories = cache(async (): Promise<CategoryInfo[]> => {
     name: c.name,
     slug: c.slug,
     count: c._count.products,
-    image: c.image ?? "",
+    image: c.image || "/images/brand/logo.png", // a new category may have no picture yet
     description: c.description ?? "",
   }));
 });
