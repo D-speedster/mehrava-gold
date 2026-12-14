@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
 
@@ -18,7 +17,7 @@ const MOBILE_MAIN_LINKS = [
 ];
 
 export function MobileMenu() {
-  const { isMobileMenuOpen, setMobileMenuOpen } = useStore();
+  const { isMobileMenuOpen, setMobileMenuOpen, categories } = useStore();
   const [activeTab, setActiveTab] = useState<"menu" | "categories">("menu");
 
   if (!isMobileMenuOpen) return null;
@@ -91,7 +90,7 @@ export function MobileMenu() {
             </ul>
           ) : (
             <ul className="divide-y divide-alukas-border">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.slug}>
                   <Link
                     href={`/product-category/${encodeURIComponent(cat.slug)}`}

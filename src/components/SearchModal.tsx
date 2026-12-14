@@ -3,17 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
-import { CATEGORIES, searchProducts } from "@/lib/catalog";
+import { useProductSearch } from "@/hooks/useProductSearch";
 import { useStore } from "@/context/StoreContext";
 
 export function SearchModal() {
-  const { isSearchOpen, setSearchOpen } = useStore();
+  const { isSearchOpen, setSearchOpen, categories } = useStore();
   const [query, setQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("all");
+  const { results, loading } = useProductSearch(isSearchOpen ? query : "", selectedCat, 12);
 
   if (!isSearchOpen) return null;
-
-  const results = query.trim().length >= 1 ? searchProducts(query, selectedCat).slice(0, 12) : [];
 
   return (
     <div className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-[2px] flex items-start justify-center pt-16 px-4">
@@ -47,7 +46,7 @@ export function SearchModal() {
               className="border border-brand-secondary/35 bg-brand-primary-dark px-3 py-2.5 text-xs text-white outline-none"
             >
               <option value="all">همه دسته‌بندی‌ها</option>
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <option key={c.slug} value={c.name}>
                   {c.name}
                 </option>
@@ -76,7 +75,7 @@ export function SearchModal() {
             <div className="mt-4 max-h-80 overflow-y-auto divide-y divide-alukas-border border-t border-alukas-border">
               {results.length === 0 ? (
                 <div className="py-8 text-center text-xs text-alukas-muted">
-                  موردی یافت نشد.
+                  {loading ? "در حال جستجو..." : "موردی یافت نشد."}
                 </div>
               ) : (
                 results.map((p) => (

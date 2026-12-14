@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchiveView } from "@/components/ArchiveView";
-import { CATEGORIES, getCategoryBySlug } from "@/lib/catalog";
-
-export async function generateStaticParams() {
-  return CATEGORIES.map((c) => ({
-    slug: c.slug,
-  }));
-}
+import { countProducts, getCategoryBySlug, listCategories, listProducts } from "@/server/catalog";
 
 export async function generateMetadata({
   params,
@@ -15,7 +9,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const cat = getCategoryBySlug(slug);
+  const cat = await getCategoryBySlug(slug);
   if (!cat) return { title: "دسته‌بندی یافت نشد" };
 
   return {
@@ -30,8 +24,16 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const cat = getCategoryBySlug(slug);
+  const cat = await getCategoryBySlug(slug);
   if (!cat) notFound();
 
-  return <ArchiveView initialCategory={cat} />;
+  const [products, categories, totalCount] = await Promise.all([
+    listProducts(cat.slug),
+    listCategories(),
+    countProducts(),
+  ]);
+
+  return (
+    <ArchiveView products={products} categories={categories} totalCount={totalCount} initialCategory={cat} />
+  );
 }

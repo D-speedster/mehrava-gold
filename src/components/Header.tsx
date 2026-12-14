@@ -12,7 +12,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { CATEGORIES, searchProducts } from "@/lib/catalog";
+import { useProductSearch } from "@/hooks/useProductSearch";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
 
@@ -29,6 +29,7 @@ const PRIMARY_NAV = [
 
 export function Header() {
   const {
+    categories,
     cartCount,
     wishlistIds,
     setMiniCartOpen,
@@ -64,10 +65,7 @@ export function Header() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  const inlineResults =
-    inlineQuery.trim().length >= 2
-      ? searchProducts(inlineQuery, inlineCategory).slice(0, 6)
-      : [];
+  const { results: inlineResults, loading: inlineLoading } = useProductSearch(inlineQuery, inlineCategory, 6, 2);
 
   return (
     <header
@@ -136,7 +134,7 @@ export function Header() {
                 className="text-xs text-brand-text bg-brand-primary-dark px-2.5 py-2 border-l border-brand-secondary/25 outline-none cursor-pointer"
               >
                 <option value="all">همه دسته‌ها</option>
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c.slug} value={c.name}>
                     {c.name}
                   </option>
@@ -166,7 +164,7 @@ export function Header() {
               <div className="absolute right-0 left-0 top-full mt-1 bg-brand-primary-dark border border-brand-secondary/35 shadow-2xl z-50 max-h-96 overflow-y-auto">
                 {inlineResults.length === 0 ? (
                   <div className="p-4 text-xs text-alukas-muted text-center">
-                    محصولی با عبارت «{inlineQuery}» یافت نشد.
+                    {inlineLoading ? "در حال جستجو..." : `محصولی با عبارت «${inlineQuery}» یافت نشد.`}
                   </div>
                 ) : (
                   <div className="divide-y divide-alukas-border">
@@ -290,7 +288,7 @@ export function Header() {
             {catOpen && (
               <div className="absolute right-0 top-full w-64 bg-brand-primary-dark border border-brand-secondary/35 shadow-2xl z-40">
                 <ul className="divide-y divide-alukas-border">
-                  {CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <li key={cat.slug}>
                       <Link
                         href={`/product-category/${encodeURIComponent(cat.slug)}`}

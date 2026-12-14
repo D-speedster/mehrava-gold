@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag, X } from "lucide-react";
-import { calculateEstimatedGoldPrice, formatTomanFa } from "@/lib/persian";
+import { formatPrice } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 
 export function QuickViewModal() {
@@ -13,17 +13,13 @@ export function QuickViewModal() {
     addToCart,
     toggleWishlist,
     isInWishlist,
-    goldRate,
   } = useStore();
 
   if (!quickViewProduct) return null;
 
   const wished = isInWishlist(quickViewProduct.id);
-  const liveRate = goldRate?.available && goldRate.rate ? goldRate.rate : null;
-  const estMin =
-    liveRate && quickViewProduct.weightMin
-      ? calculateEstimatedGoldPrice(quickViewProduct.weightMin, liveRate)
-      : null;
+  const { price } = quickViewProduct;
+  const priceLabel = formatPrice(price);
 
   return (
     <div className="fixed inset-0 z-[85] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
@@ -66,14 +62,14 @@ export function QuickViewModal() {
               </div>
             )}
 
-            {estMin ? (
+            {priceLabel ? (
               <div className="mb-4">
                 <div className="text-xs text-alukas-muted mb-0.5">
-                  برآورد قیمت بر اساس نرخ لحظه‌ای طلای ۱۸ عیار:
+                  {price.kind === "exact"
+                    ? "قیمت بر اساس نرخ لحظه‌ای طلای ۱۸ عیار:"
+                    : "برآورد قیمت بر اساس نرخ لحظه‌ای طلای ۱۸ عیار:"}
                 </div>
-                <div className="text-lg font-bold text-brand-secondary">
-                  {formatTomanFa(estMin.total)}
-                </div>
+                <div className="text-lg font-bold text-brand-secondary">{priceLabel}</div>
               </div>
             ) : (
               <div className="mb-4 text-xs text-brand-text">

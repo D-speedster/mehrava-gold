@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArchiveView } from "@/components/ArchiveView";
+import { listCategories, listProducts } from "@/server/catalog";
 
 export const metadata: Metadata = {
   title: "فروشگاه محصولات",
@@ -12,6 +13,13 @@ export default async function ShopPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const params = await searchParams;
-  return <ArchiveView initialQuery={params.q ?? ""} />;
+  const [params, products, categories] = await Promise.all([searchParams, listProducts(), listCategories()]);
+  return (
+    <ArchiveView
+      products={products}
+      categories={categories}
+      totalCount={products.length}
+      initialQuery={params.q ?? ""}
+    />
+  );
 }

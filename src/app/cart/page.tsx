@@ -3,18 +3,18 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { calculateEstimatedGoldPrice, formatTomanFa, toPersianDigits } from "@/lib/persian";
+import { formatTomanFa, toPersianDigits } from "@/lib/persian";
+import { formatPriceShort, priceFrom } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 
 export default function CartPage() {
-  const { cart, updateQuantity, removeFromCart, clearCart, goldRate } = useStore();
+  const { cart, cartCount, productsLoading, updateQuantity, removeFromCart, clearCart } = useStore();
   const [submitted, setSubmitted] = useState(false);
 
-  const liveRate = goldRate?.available && goldRate.rate ? goldRate.rate : null;
-  const totalEstimate = cart.reduce((sum, item) => {
-    if (!liveRate || !item.product.weightMin) return sum;
-    return sum + calculateEstimatedGoldPrice(item.product.weightMin, liveRate).total * item.quantity;
-  }, 0);
+  const totalEstimate = cart.reduce(
+    (sum, item) => sum + (priceFrom(item.product.price) ?? 0) * item.quantity,
+    0
+  );
 
   if (submitted) {
     return (
@@ -46,7 +46,9 @@ export default function CartPage() {
       </div>
 
       <div className="pls-container">
-        {cart.length === 0 ? (
+        {cart.length === 0 && productsLoading && cartCount > 0 ? (
+          <div className="py-16 text-center text-xs text-alukas-muted">در حال بارگذاری سبد خرید...</div>
+        ) : cart.length === 0 ? (
           <div className="py-16 text-center border border-alukas-border bg-brand-primary-dark">
             <ShoppingBag className="w-12 h-12 text-alukas-muted/40 mx-auto mb-3" />
             <p className="text-sm text-brand-text mb-4">سبد خرید شما خالی است.</p>
@@ -61,10 +63,7 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 divide-y divide-alukas-border border border-alukas-border bg-brand-primary-dark">
               {cart.map(({ product, quantity }) => {
-                const unitPrice =
-                  liveRate && product.weightMin
-                    ? calculateEstimatedGoldPrice(product.weightMin, liveRate).total
-                    : null;
+                const unitPrice = formatPriceShort(product.price);
 
                 return (
                   <div key={product.id} className="p-4 flex items-center gap-4">
@@ -86,7 +85,7 @@ export default function CartPage() {
                         {product.category} {product.weightText ? `· ${product.weightText}` : ""}
                       </div>
                       <div className="text-xs font-bold text-brand-secondary mt-1">
-                        {unitPrice ? formatTomanFa(unitPrice) : "استعلام قیمت"}
+                        {unitPrice ?? "استعلام قیمت"}
                       </div>
                     </div>
                     <div className="inline-flex items-center border border-alukas-border bg-brand-primary">

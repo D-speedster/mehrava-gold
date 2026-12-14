@@ -3,7 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { calculateEstimatedGoldPrice, formatTomanFa, toPersianDigits } from "@/lib/persian";
+import { formatTomanFa, toPersianDigits } from "@/lib/persian";
+import { formatPriceShort, priceFrom } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 
 export function MiniCartDrawer() {
@@ -13,18 +14,14 @@ export function MiniCartDrawer() {
     setMiniCartOpen,
     updateQuantity,
     removeFromCart,
-    goldRate,
   } = useStore();
 
   if (!isMiniCartOpen) return null;
 
-  const rate = goldRate?.available && goldRate.rate ? goldRate.rate : null;
-
-  const totalEstimate = cart.reduce((sum, item) => {
-    if (!rate || !item.product.weightMin) return sum;
-    const est = calculateEstimatedGoldPrice(item.product.weightMin, rate).total;
-    return sum + est * item.quantity;
-  }, 0);
+  const totalEstimate = cart.reduce(
+    (sum, item) => sum + (priceFrom(item.product.price) ?? 0) * item.quantity,
+    0
+  );
 
   return (
     <div className="fixed inset-0 z-[75] flex justify-end">
@@ -66,10 +63,7 @@ export function MiniCartDrawer() {
           ) : (
             <div className="divide-y divide-alukas-border">
               {cart.map(({ product, quantity }) => {
-                const unitPrice =
-                  rate && product.weightMin
-                    ? calculateEstimatedGoldPrice(product.weightMin, rate).total
-                    : null;
+                const unitPrice = formatPriceShort(product.price);
 
                 return (
                   <div key={product.id} className="py-3.5 flex gap-3">
@@ -97,7 +91,7 @@ export function MiniCartDrawer() {
                       </div>
                       {unitPrice ? (
                         <div className="text-xs font-semibold text-brand-secondary mt-1">
-                          حدودی {formatTomanFa(unitPrice)}
+                          {unitPrice}
                         </div>
                       ) : (
                         <div className="text-[11px] text-brand-secondary mt-1">

@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { Eye, Heart, ShoppingBag } from "lucide-react";
-import { getHoverImageForProduct } from "@/lib/catalog";
-import { calculateEstimatedGoldPrice, formatTomanFa } from "@/lib/persian";
+import { formatTomanFa } from "@/lib/persian";
+import { formatPriceShort } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/types/product";
 
@@ -19,17 +19,12 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
     toggleWishlist,
     isInWishlist,
     setQuickViewProduct,
-    goldRate,
   } = useStore();
 
   const wished = isInWishlist(product.id);
-  const hoverImage = getHoverImageForProduct(product);
-  const liveRate = goldRate?.available && goldRate.rate ? goldRate.rate : null;
-
-  const estimatedPrice =
-    liveRate && product.weightMin
-      ? calculateEstimatedGoldPrice(product.weightMin, liveRate).total
-      : null;
+  const hoverImage = product.hoverImage;
+  const { price } = product;
+  const priceLabel = formatPriceShort(price);
 
   if (viewMode === "list") {
     return (
@@ -72,9 +67,11 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#e5e5e5]">
             <div>
-              {estimatedPrice ? (
+              {price.kind !== "inquiry" ? (
                 <div className="text-sm font-bold text-[#062B35]">
-                  شروع از {formatTomanFa(estimatedPrice)}
+                  {price.kind === "exact"
+                    ? formatTomanFa(price.amount)
+                    : `شروع از ${formatTomanFa(price.min)}`}
                 </div>
               ) : (
                 <div className="text-xs font-medium text-[#062B35]">
@@ -211,8 +208,8 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
           <div className="relative h-8 mt-1.5 overflow-hidden">
             <div className="transition-transform duration-300 group-hover:-translate-y-8">
               <div className="h-8 flex items-center justify-center text-xs font-bold text-[#062B35]">
-                {estimatedPrice ? (
-                  <span>حدودی {formatTomanFa(estimatedPrice)}</span>
+                {priceLabel ? (
+                  <span>{priceLabel}</span>
                 ) : (
                   <span className="text-[#062B35]">استعلام قیمت روز</span>
                 )}

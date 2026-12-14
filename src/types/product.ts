@@ -1,3 +1,21 @@
+/** Price parts, shown only when the store enables «showPriceDetail». Toman. */
+export interface PriceBreakdown {
+  goldValue: number;
+  wage: number;
+  profit: number;
+}
+
+/**
+ * Product price, always calculated on the server (toman).
+ * - exact:    product has an exact weight (or a fixed price)
+ * - estimate: only an approximate weight range is known
+ * - inquiry:  no valid rate or weight — customer must ask
+ */
+export type ProductPrice =
+  | { kind: "exact"; amount: number; breakdown: PriceBreakdown | null }
+  | { kind: "estimate"; min: number; max: number; breakdown: PriceBreakdown | null }
+  | { kind: "inquiry" };
+
 export interface Product {
   id: number;
   sku: string;
@@ -6,12 +24,14 @@ export interface Product {
   category: string;
   categorySlug: string;
   image: string;
+  hoverImage: string | null;
   weightText: string;
   weightMin: number | null;
   weightMax: number | null;
   caption: string;
   isFeatured: boolean;
   isNew: boolean;
+  price: ProductPrice;
 }
 
 export interface CategoryInfo {

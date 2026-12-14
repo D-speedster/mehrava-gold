@@ -13,11 +13,8 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import {
-  calculateEstimatedGoldPrice,
-  formatTomanFa,
-  toPersianDigits,
-} from "@/lib/persian";
+import { formatTomanFa, toPersianDigits } from "@/lib/persian";
+import { formatPrice } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 import type { Product } from "@/types/product";
@@ -36,15 +33,9 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
 
   const wished = isInWishlist(product.id);
   const liveRate = goldRate?.available && goldRate.rate ? goldRate.rate : null;
-
-  const estMin =
-    liveRate && product.weightMin
-      ? calculateEstimatedGoldPrice(product.weightMin, liveRate)
-      : null;
-  const estMax =
-    liveRate && product.weightMax && product.weightMax !== product.weightMin
-      ? calculateEstimatedGoldPrice(product.weightMax, liveRate)
-      : null;
+  const { price } = product;
+  const priceLabel = formatPrice(price);
+  const breakdown = price.kind === "inquiry" ? null : price.breakdown;
 
   const handleAdd = () => {
     addToCart(product, qty);
@@ -139,30 +130,30 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
               </div>
             )}
 
-            {estMin ? (
+            {priceLabel ? (
               <div className="pt-3 border-t border-alukas-border">
                 <div className="text-xs text-alukas-muted mb-1">
-                  برآورد قیمت بر اساس نرخ لحظه‌ای (شامل اجرت و سود استاندارد):
+                  {price.kind === "exact"
+                    ? "قیمت بر اساس نرخ لحظه‌ای (شامل اجرت و سود):"
+                    : "برآورد قیمت بر اساس وزن حدودی و نرخ لحظه‌ای (شامل اجرت و سود):"}
                 </div>
-                <div className="text-xl font-bold text-brand-secondary">
-                  {estMax
-                    ? `${formatTomanFa(estMin.total)} الی ${formatTomanFa(estMax.total)}`
-                    : formatTomanFa(estMin.total)}
-                </div>
-                <div className="grid grid-cols-3 gap-2 mt-3 text-[11px] text-brand-text bg-brand-primary p-2.5 border border-alukas-border">
-                  <div>
-                    <span className="block text-alukas-muted">ارزش طلا:</span>
-                    <span className="font-medium text-white">{formatTomanFa(estMin.goldValue)}</span>
+                <div className="text-xl font-bold text-brand-secondary">{priceLabel}</div>
+                {breakdown && (
+                  <div className="grid grid-cols-3 gap-2 mt-3 text-[11px] text-brand-text bg-brand-primary p-2.5 border border-alukas-border">
+                    <div>
+                      <span className="block text-alukas-muted">ارزش طلا:</span>
+                      <span className="font-medium text-white">{formatTomanFa(breakdown.goldValue)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-alukas-muted">اجرت ساخت:</span>
+                      <span className="font-medium text-white">{formatTomanFa(breakdown.wage)}</span>
+                    </div>
+                    <div>
+                      <span className="block text-alukas-muted">سود گالری:</span>
+                      <span className="font-medium text-white">{formatTomanFa(breakdown.profit)}</span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-alukas-muted">اجرت ساخت (۱۲٪):</span>
-                    <span className="font-medium text-white">{formatTomanFa(estMin.wage)}</span>
-                  </div>
-                  <div>
-                    <span className="block text-alukas-muted">سود گالری (۷٪):</span>
-                    <span className="font-medium text-white">{formatTomanFa(estMin.profit)}</span>
-                  </div>
-                </div>
+                )}
               </div>
             ) : (
               <div className="pt-2 border-t border-alukas-border text-xs text-brand-text">

@@ -1,10 +1,12 @@
 /**
- * Seed: store settings, 6 categories and the 288 Hermus products from src/data/products.json.
+ * Seed: store settings, 6 categories and the 288 Hermus products from prisma/data/products.json.
+ * Settings are created once (auto rate mode, provider unit from MEHRAVA_GOLD_ONEAPI_UNIT) and never
+ * overwritten, so later admin changes survive a re-seed.
  * Products have no exact weight yet → they price as «استعلام قیمت» until an admin sets weightGrams.
  * Idempotent: upserts by slug / sku.
  */
 import { PrismaClient } from "@prisma/client";
-import products from "../src/data/products.json";
+import products from "./data/products.json";
 
 const prisma = new PrismaClient();
 
@@ -32,7 +34,13 @@ interface SeedProduct {
 }
 
 async function main() {
-  await prisma.storeSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+  const envUnit = (process.env.MEHRAVA_GOLD_ONEAPI_UNIT ?? "").trim().toLowerCase();
+  const providerUnit = envUnit === "toman" || envUnit === "rial" ? envUnit : "unknown";
+  await prisma.storeSettings.upsert({
+    where: { id: 1 },
+    update: {},
+    create: { id: 1, rateMode: "auto", rateProvider: "oneapi", providerUnit },
+  });
 
   const categoryIds = new Map<string, number>();
   for (const [i, c] of CATEGORIES.entries()) {

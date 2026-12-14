@@ -3,13 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { PRODUCTS } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 
 export default function WishlistPage() {
-  const { wishlistIds } = useStore();
-  const wishedProducts = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const { wishlistIds, wishlistProducts: wishedProducts, productsLoading } = useStore();
 
   return (
     <div className="pb-16 bg-brand-primary text-brand-text">
@@ -22,7 +20,9 @@ export default function WishlistPage() {
       </div>
 
       <div className="pls-container">
-        {wishedProducts.length === 0 ? (
+        {wishedProducts.length === 0 && productsLoading && wishlistIds.length > 0 ? (
+          <div className="py-16 text-center text-xs text-alukas-muted">در حال بارگذاری...</div>
+        ) : wishedProducts.length === 0 ? (
           <div className="py-16 text-center border border-alukas-border bg-brand-primary-dark">
             <Heart className="w-12 h-12 text-alukas-muted/40 mx-auto mb-3" />
             <p className="text-sm text-brand-text mb-4">

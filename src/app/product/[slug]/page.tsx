@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SingleProductView } from "@/components/SingleProductView";
-import { getProductBySlug, getRelatedProducts, PRODUCTS } from "@/lib/catalog";
-
-export async function generateStaticParams() {
-  return PRODUCTS.map((p) => ({
-    slug: p.slug,
-  }));
-}
+import { getProductBySlug, getRelatedProducts } from "@/server/catalog";
 
 export async function generateMetadata({
   params,
@@ -15,7 +9,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "محصول یافت نشد" };
 
   return {
@@ -36,10 +30,10 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = getRelatedProducts(product, 4);
+  const related = await getRelatedProducts(product, 4);
 
   return <SingleProductView product={product} related={related} />;
 }

@@ -3,10 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Award, CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
+import { useStore } from "@/context/StoreContext";
 import { toPersianDigits } from "@/lib/persian";
 
 export function Footer() {
+  const { categories } = useStore();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -183,7 +184,7 @@ export function Footer() {
               دسته‌بندی محصولات
             </h4>
             <ul className="space-y-2.5 text-xs text-brand-text">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.slug}>
                   <Link
                     href={`/product-category/${encodeURIComponent(cat.slug)}`}

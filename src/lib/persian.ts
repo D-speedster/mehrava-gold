@@ -60,26 +60,3 @@ export function formatJalaliShort(unixSeconds: number): string {
     return "";
   }
 }
-
-/**
- * Reproduces Mehrava_Gold_Calculator::calculate() formula:
- *   gold_value = weight * rate
- *   wage       = gold_value * (wagePct / 100)
- *   subtotal   = gold_value + wage
- *   profit     = subtotal * (profitPct / 100)
- *   total      = subtotal + profit (rounded to 10,000 Toman)
- */
-export function calculateEstimatedGoldPrice(
-  weightGrams: number,
-  ratePerGram: number,
-  wagePct = 12,
-  profitPct = 7
-) {
-  const goldValue = weightGrams * ratePerGram;
-  const wage = goldValue * (wagePct / 100);
-  const subtotal = goldValue + wage;
-  const profit = subtotal * (profitPct / 100);
-  const rawTotal = subtotal + profit;
-  const total = Math.round(rawTotal / 10000) * 10000;
-  return { goldValue, wage, profit, total };
-}

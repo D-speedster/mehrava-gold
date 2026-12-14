@@ -3,12 +3,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Grid, List, Search, SlidersHorizontal, X } from "lucide-react";
-import { CATEGORIES, PRODUCTS } from "@/lib/catalog";
 import { toPersianDigits } from "@/lib/persian";
 import { ProductCard } from "@/components/ProductCard";
 import type { CategoryInfo, Product } from "@/types/product";
 
 interface ArchiveViewProps {
+  /** Published products of this archive (one category or the whole shop), priced on the server. */
+  products: Product[];
+  categories: CategoryInfo[];
+  /** Number of published products in the whole shop. */
+  totalCount: number;
   initialCategory?: CategoryInfo;
   initialQuery?: string;
 }
@@ -16,7 +20,13 @@ interface ArchiveViewProps {
 type SortOption = "newest" | "weight-asc" | "weight-desc" | "sku";
 type WeightFilter = "all" | "under-2" | "2-5" | "5-10" | "over-10";
 
-export function ArchiveView({ initialCategory, initialQuery = "" }: ArchiveViewProps) {
+export function ArchiveView({
+  products,
+  categories,
+  totalCount,
+  initialCategory,
+  initialQuery = "",
+}: ArchiveViewProps) {
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [weightFilter, setWeightFilter] = useState<WeightFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
@@ -30,9 +40,7 @@ export function ArchiveView({ initialCategory, initialQuery = "" }: ArchiveViewP
   }, [initialCategory?.slug, searchTerm, weightFilter, sortBy, perPage]);
 
   const filteredProducts = useMemo(() => {
-    let list: Product[] = initialCategory
-      ? PRODUCTS.filter((p) => p.category === initialCategory.name)
-      : PRODUCTS;
+    let list: Product[] = products;
 
     if (searchTerm.trim()) {
       const q = searchTerm.trim().toLowerCase();
@@ -66,7 +74,7 @@ export function ArchiveView({ initialCategory, initialQuery = "" }: ArchiveViewP
     }
 
     return sorted;
-  }, [initialCategory, searchTerm, weightFilter, sortBy]);
+  }, [products, searchTerm, weightFilter, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -115,10 +123,10 @@ export function ArchiveView({ initialCategory, initialQuery = "" }: ArchiveViewP
               }`}
             >
               <span>همه محصولات</span>
-              <span className="text-alukas-muted">({toPersianDigits(PRODUCTS.length)})</span>
+              <span className="text-alukas-muted">({toPersianDigits(totalCount)})</span>
             </Link>
           </li>
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const active = initialCategory?.slug === cat.slug;
             return (
               <li key={cat.slug}>
