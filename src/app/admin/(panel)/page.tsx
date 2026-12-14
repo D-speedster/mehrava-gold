@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { RateStatus } from "@/components/admin/RateStatus";
 import { toPersianDigits } from "@/lib/persian";
 import { prisma } from "@/server/db";
 import { requirePanelUser } from "@/server/auth/session";
+import { getGoldRates } from "@/server/rates/service";
 
 export const metadata: Metadata = { title: "داشبورد" };
 
 export default async function AdminDashboardPage() {
   const user = await requirePanelUser();
 
-  const [published, drafts, categories, newInquiries, newUsedGold] = await Promise.all([
+  const [rates, published, drafts, categories, newInquiries, newUsedGold] = await Promise.all([
+    getGoldRates(),
     prisma.product.count({ where: { status: "PUBLISHED" } }),
     prisma.product.count({ where: { status: "DRAFT" } }),
     prisma.category.count(),
@@ -29,6 +33,13 @@ export default async function AdminDashboardPage() {
       <div>
         <h1 className="text-xl font-heading-bold text-slate-900">داشبورد</h1>
         <p className="text-xs text-slate-500 mt-1">خوش آمدید{user.fullName ? `، ${user.fullName}` : ""}.</p>
+      </div>
+
+      <div className="space-y-2">
+        <RateStatus rates={rates} />
+        <Link href="/admin/rates" className="inline-block text-xs text-brand-primary hover:underline">
+          مدیریت نرخ طلا ←
+        </Link>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">

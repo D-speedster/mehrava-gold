@@ -47,7 +47,8 @@ export function parseOneApi(body: unknown, unit: ProviderUnit, nowSec: number): 
   if (!isObj(body)) return fail("پاسخ One API JSON معتبر نیست.");
   const status = body.status;
   if (!(status === true || status === 200 || status === "200")) {
-    return fail(`وضعیت پاسخ One API ناموفق است (status = ${String(status ?? "")}).`);
+    const detail = typeof body.message === "string" && body.message ? ` — ${body.message.slice(0, 200).replace(/[.\s]+$/, "")}` : "";
+    return fail(`وضعیت پاسخ One API ناموفق است (status = ${String(status ?? "")})${detail}.`);
   }
   const result = body.result;
   if (!isObj(result)) return fail("فیلد result در پاسخ One API یافت نشد.");

@@ -14,7 +14,9 @@ import { fetchProviderRate } from "./providers";
 import type { ProviderId, RateProviderSource, RateRecord } from "./types";
 
 const ERROR_RETRY_MIN = 2;
-const FETCH_SOURCE = "request";
+
+/** RateFetchLog.source: "request" = on-demand by a page view, "manual" = admin pressed «fetch now». */
+type FetchSource = "request" | "manual";
 
 const toSec = (d: Date) => Math.floor(d.getTime() / 1000);
 
@@ -35,14 +37,19 @@ function providerToken(provider: ProviderId): string | undefined {
   return raw?.trim() || undefined;
 }
 
-async function fetchAndStore(settings: StoreSettings): Promise<void> {
+export interface FetchOutcome {
+  ok: boolean;
+  error?: string;
+}
+
+async function fetchAndStore(settings: StoreSettings, source: FetchSource): Promise<FetchOutcome> {
   const { rateProvider: provider, providerUnit: unit } = toRateSettings(settings);
   const result = await fetchProviderRate({ provider, unit, token: providerToken(provider) });
 
   if (!result.ok || result.rateToman === null) {
     const error = result.ok ? "واحد ارائه‌دهنده تأیید نشده است (providerUnit = unknown)." : result.error;
-    await prisma.rateFetchLog.create({ data: { provider, status: "error", error, source: FETCH_SOURCE } });
-    return;
+    await prisma.rateFetchLog.create({ data: { provider, status: "error", error, source } });
+    return { ok: false, error };
   }
 
   const toDate = (sec: number | null) => (sec === null ? null : new Date(sec * 1000));
@@ -65,8 +72,9 @@ async function fetchAndStore(settings: StoreSettings): Promise<void> {
         sourceTimeVerified: c.sourceTimeVerified,
       })),
     }),
-    prisma.rateFetchLog.create({ data: { provider, status: "success", source: FETCH_SOURCE } }),
+    prisma.rateFetchLog.create({ data: { provider, status: "success", source } }),
   ]);
+  return { ok: true };
 }
 
 /** One refresh at a time per server process. */
@@ -82,10 +90,33 @@ async function refreshIfDue(settings: StoreSettings): Promise<void> {
   const waitMin = last?.status === "error" ? ERROR_RETRY_MIN : settings.fetchIntervalMin;
   if (last && Date.now() - last.createdAt.getTime() < waitMin * 60_000) return;
 
-  inflight ??= fetchAndStore(settings).finally(() => {
-    inflight = null;
-  });
+  inflight ??= fetchAndStore(settings, "request")
+    .then(() => undefined)
+    .finally(() => {
+      inflight = null;
+    });
   await inflight;
+}
+
+/** Fetch the active provider now, ignoring the fetch interval (admin «fetch now»). */
+export async function refreshRateNow(settings: StoreSettings): Promise<FetchOutcome> {
+  return fetchAndStore(settings, "manual");
+}
+
+/** Store a manual 18k rate (toman per gram) entered by a panel user. */
+export async function recordManualRate(rate: number, userId: number): Promise<void> {
+  const now = new Date();
+  await prisma.goldRate.create({
+    data: {
+      provider: "manual",
+      rate: BigInt(Math.round(rate)),
+      sourceTime: now,
+      sourceTimeVerified: true,
+      isManual: true,
+      setByUserId: userId,
+      fetchedAt: now,
+    },
+  });
 }
 
 export interface GoldRates {

@@ -122,6 +122,14 @@ describe("parseOneApi", () => {
     ]);
   });
 
+  it("includes the provider message on an error status (e.g. no credit)", () => {
+    const r = parseOneApi({ status: 403, message: "insufficient credit" }, "toman", NOW);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error).toContain("403");
+    expect(r.error).toContain("insufficient credit");
+  });
+
   it("unknown unit → no usable toman rate and no coins", () => {
     const r = parseOneApi(body, "unknown", NOW);
     expect(r.ok && r.rateToman).toBeNull();

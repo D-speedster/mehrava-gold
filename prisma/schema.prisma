@@ -204,7 +204,7 @@ model RateFetchLog {
   provider  String
   status    String // success | error
   error     String?
-  source    String // request (on-demand fetch) | cron | manual | test
+  source    String // request (on-demand fetch) | manual (admin «fetch now») | cron | test
   createdAt DateTime @default(now())
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Coins, LayoutDashboard, type LucideIcon } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -11,7 +11,10 @@ interface NavItem {
 }
 
 // Sections are added here as each admin phase is built.
-const NAV: NavItem[] = [{ href: "/admin", label: "داشبورد", icon: LayoutDashboard }];
+const NAV: NavItem[] = [
+  { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
+  { href: "/admin/rates", label: "نرخ طلا", icon: Coins },
+];
 
 export function AdminNav() {
   const pathname = usePathname();
