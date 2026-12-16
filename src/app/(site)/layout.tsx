@@ -7,6 +7,7 @@ import { SearchModal } from "@/components/SearchModal";
 import { MiniCartDrawer } from "@/components/MiniCartDrawer";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { listCategories } from "@/server/catalog";
+import { readEnamadConfig } from "@/components/TrustSeals";
 
 // Every storefront page reads the catalog and live prices from the database at request time.
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
         <div id="page" className="pls-site-wrapper flex-1 flex flex-col">
           <Header />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer enamad={readEnamadConfig()} />
         </div>
         <MobileMenu />
         <MobileBottomNav />

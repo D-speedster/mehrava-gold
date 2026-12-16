@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Award, CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { toPersianDigits } from "@/lib/persian";
+import { TrustSeals, type EnamadConfig } from "@/components/TrustSeals";
 
-export function Footer() {
+export function Footer({ enamad }: { enamad: EnamadConfig }) {
   const { categories } = useStore();
 
   return (
@@ -169,6 +170,9 @@ export function Footer() {
                 <span>info@mehrava-gold.ir</span>
               </li>
             </ul>
+
+            <h4 className="text-sm font-heading-bold text-brand-secondary mt-7 mb-3">نماد اعتماد</h4>
+            <TrustSeals enamad={enamad} />
           </div>
         </div>
       </div>
