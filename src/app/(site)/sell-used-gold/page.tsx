@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Coins, Sparkles } from "lucide-react";
 import { formatTomanFa } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
+import { submitUsedGoldRequest } from "@/app/(site)/actions";
+import { compressImage } from "@/lib/compress-image";
 import { StepIndicator } from "@/components/sell-used-gold/StepIndicator";
 import { StepItemInfo } from "@/components/sell-used-gold/StepItemInfo";
 import { StepPhotoUpload } from "@/components/sell-used-gold/StepPhotoUpload";
@@ -13,7 +15,6 @@ import { ConfirmationScreen } from "@/components/sell-used-gold/ConfirmationScre
 import { TrustAndFaqSection } from "@/components/sell-used-gold/TrustAndFaqSection";
 import {
   isValidIranMobile,
-  submitUsedGoldRequestDemo,
   type UploadedPhoto,
   type UsedGoldFormData,
   type UsedGoldSubmissionResult,
@@ -132,9 +133,35 @@ export default function SellUsedGoldPage() {
     }
     setIsSubmitting(true);
     try {
-      const res = await submitUsedGoldRequestDemo(data);
-      setSubmissionResult(res);
+      const fd = new FormData();
+      const fields: (keyof UsedGoldFormData)[] = [
+        "fullName", "mobile", "city", "jewelryType", "purity", "condition",
+        "hasStones", "deliveryMethod", "approximateWeight", "description", "customerNotes",
+      ];
+      for (const key of fields) fd.set(key === "approximateWeight" ? "approxWeight" : key, String(data[key] ?? ""));
+      for (const photo of await Promise.all(data.photos.map((p) => compressImage(p.file)))) fd.append("photos", photo);
+
+      const res = await submitUsedGoldRequest(fd);
+      if (!res.ok) {
+        const f = res.fields ?? {};
+        // Send the customer back to the step that holds the first problem.
+        const stepOf = (k: string) => (k === "photos" ? 2 : ["fullName", "mobile", "city", "deliveryMethod", "customerNotes"].includes(k) ? 3 : 1);
+        const first = Object.keys(f)[0];
+        if (first) {
+          goToStep(stepOf(first));
+          setErrors({ ...f, ...(f.approxWeight ? { approximateWeight: f.approxWeight } : {}) });
+        } else {
+          setErrors({ submit: res.error });
+        }
+        return;
+      }
+      setSubmissionResult({
+        referenceLabel: res.reference,
+        submittedAt: new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" }),
+      });
       scrollToWizard();
+    } catch {
+      setErrors({ submit: "ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید." });
     } finally {
       setIsSubmitting(false);
     }
@@ -246,6 +273,7 @@ export default function SellUsedGoldPage() {
                 onSubmit={handleSubmit}
                 isSubmitting={isSubmitting}
                 consentError={errors.consent}
+                submitError={errors.submit}
               />
             )}
           </div>

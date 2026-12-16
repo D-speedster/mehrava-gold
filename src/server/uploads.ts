@@ -6,8 +6,11 @@ import path from "node:path";
  * Uploaded files live outside `public/` (Next only serves files that existed at build time)
  * under storage/uploads, and are served by app/uploads/[...path]/route.ts at /uploads/...
  */
-export const UPLOAD_ROOT = path.join(process.cwd(), "storage", "uploads");
+/** Where uploads live; set UPLOAD_DIR on the server to keep them outside the app folder (back it up). */
+export const UPLOAD_ROOT = path.resolve(process.env.UPLOAD_DIR?.trim() || path.join(process.cwd(), "storage", "uploads"));
 export const UPLOAD_URL_PREFIX = "/uploads/";
+/** Uploads under this top folder (customer photos) are never served publicly; only the panel reads them. */
+export const PRIVATE_UPLOAD_FOLDER = "private";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export const IMAGE_TYPES = {
@@ -31,7 +34,7 @@ export function sniffImage(buf: Uint8Array): ImageExt | null {
   return null;
 }
 
-export type SaveImageResult = { ok: true; url: string } | { ok: false; error: string };
+export type SaveImageResult = { ok: true; url: string; mime: string } | { ok: false; error: string };
 
 /** Validate and store an uploaded image under `folder` (e.g. "products/12"); returns its public URL. */
 export async function saveImage(file: File, folder: string): Promise<SaveImageResult> {
@@ -46,7 +49,7 @@ export async function saveImage(file: File, folder: string): Promise<SaveImageRe
   await mkdir(dir, { recursive: true });
   const name = `${randomBytes(8).toString("hex")}.${ext}`;
   await writeFile(path.join(dir, name), buf);
-  return { ok: true, url: `${UPLOAD_URL_PREFIX}${folder}/${name}` };
+  return { ok: true, url: `${UPLOAD_URL_PREFIX}${folder}/${name}`, mime: IMAGE_TYPES[ext] };
 }
 
 /** Resolve a /uploads/... URL or path segments to a file inside UPLOAD_ROOT, or null if it escapes it. */

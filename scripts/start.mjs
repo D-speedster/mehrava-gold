@@ -24,6 +24,8 @@ const MIN_NODE_MAJOR = 18;
 
 process.chdir(ROOT);
 process.env.PRISMA_HIDE_UPDATE_MESSAGE = "1";
+// This script runs the site locally; the production check requires SITE_URL, so point it here.
+process.env.SITE_URL ||= SITE_URL;
 
 /** npm / npx are .cmd files on Windows, so commands run through the shell as one fixed string. */
 const SHELL = { stdio: "inherit", shell: true };

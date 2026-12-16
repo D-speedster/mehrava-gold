@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { getSiteSettings } from "@/server/site-settings";
+import { siteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  title: {
-    default: "گالری طلا و جواهر مهرآوا | خرید آنلاین طلای ۱۸ عیار",
-    template: "%s | گالری طلا و جواهر مهرآوا",
-  },
-  description:
-    "گالری طلا و جواهر مهرآوا — خرید آنلاین انگشتر، گردنبند، ست و مجموعه، دستبند، گوشواره و زنجیر طلای ۱۸ عیار با قیمت‌گذاری شفاف بر اساس نرخ لحظه‌ای طلا و خرید طلای دست دوم.",
-  icons: {
-    icon: "/images/brand/favicon.png",
-  },
-  openGraph: {
-    locale: "fa_IR",
-    type: "website",
-    siteName: "گالری طلا و جواهر مهرآوا",
-    title: "گالری طلا و جواهر مهرآوا | خرید آنلاین طلای ۱۸ عیار",
-    description:
-      "کلکسیون منتخب طلای ۱۸ عیار مهرآوا با نرخ لحظه‌ای طلا، فاکتور رسمی و ارسال بیمه‌شده سراسری.",
-  },
-};
+/** Site title and description come from the admin panel (تنظیمات سایت → سئو). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteSettings();
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: seo.title, template: `%s | ${seo.siteName}` },
+    description: seo.description || undefined,
+    icons: { icon: "/images/brand/favicon.png" },
+    openGraph: {
+      locale: "fa_IR",
+      type: "website",
+      siteName: seo.siteName,
+      title: seo.title,
+      description: seo.description || undefined,
+    },
+  };
+}
 
 export default function RootLayout({
   children,

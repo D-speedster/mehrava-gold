@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coins, FolderTree, Gem, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Coins, FolderTree, Gem, Inbox, LayoutDashboard, Recycle, Settings, type LucideIcon } from "lucide-react";
 
 interface NavItem {
   href: string;
@@ -13,9 +13,12 @@ interface NavItem {
 // Sections are added here as each admin phase is built.
 const NAV: NavItem[] = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
+  { href: "/admin/requests", label: "سفارش‌ها و پیام‌ها", icon: Inbox },
+  { href: "/admin/used-gold", label: "خرید طلای کارکرده", icon: Recycle },
   { href: "/admin/rates", label: "نرخ طلا", icon: Coins },
   { href: "/admin/products", label: "محصولات", icon: Gem },
   { href: "/admin/categories", label: "دسته‌بندی‌ها", icon: FolderTree },
+  { href: "/admin/settings", label: "تنظیمات سایت", icon: Settings },
 ];
 
 export function AdminNav() {

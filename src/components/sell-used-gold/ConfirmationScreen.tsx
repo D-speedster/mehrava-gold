@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { CheckCircle2, Info, PhoneCall, RotateCcw } from "lucide-react";
+import { CheckCircle2, PhoneCall, RotateCcw } from "lucide-react";
 import {
   DELIVERY_LABELS,
   JEWELRY_TYPE_LABELS,
@@ -28,24 +28,20 @@ export function ConfirmationScreen({
       </div>
 
       <div>
-        <span className="inline-block px-3 py-1 bg-[#082C35] border border-brand-secondary/40 text-brand-secondary text-[11px] font-bold mb-3">
-          پیش‌نمایش فرانت‌اند (دموی بدون سرور)
-        </span>
         <h2 className="text-xl sm:text-2xl font-heading-bold text-brand-secondary mb-2">
-          درخواست شما آماده بررسی است
+          درخواست شما ثبت شد
         </h2>
         <p className="text-xs sm:text-sm text-[#E7EEEE] max-w-lg mx-auto leading-7">
-          تیم کارشناسی گالری مهرآوا پس از اتصال به سامانه، مشخصات و تصاویر ارسالی
-          شما را بررسی کرده و برای اعلام ارزیابی اولیه و هماهنگی مراحل بعدی با شما
-          تماس می‌گیرد.
+          کارشناسان گالری مهرآوا مشخصات و تصاویر شما را بررسی می‌کنند و برای اعلام
+          ارزیابی اولیه و هماهنگی مراحل بعدی با شما تماس می‌گیرند.
         </p>
       </div>
 
       {/* Reference Card */}
       <div className="max-w-md mx-auto border border-[#28515A] bg-[#082C35] p-4 text-xs space-y-2 text-right">
         <div className="flex justify-between">
-          <span className="text-[#A8BCC0]">شناسه پیش‌نمایش:</span>
-          <span className="font-mono font-bold text-brand-secondary">
+          <span className="text-[#A8BCC0]">شماره پیگیری:</span>
+          <span dir="ltr" className="font-bold text-brand-secondary">
             {result.referenceLabel}
           </span>
         </div>
@@ -62,30 +58,20 @@ export function ConfirmationScreen({
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#A8BCC0]">زمان ثبت نمایشی:</span>
+          <span className="text-[#A8BCC0]">زمان ثبت:</span>
           <span className="font-medium text-[#E7EEEE]">{result.submittedAt}</span>
         </div>
       </div>
 
       {/* Next Steps */}
       <div className="max-w-lg mx-auto border border-[#28515A] bg-[#082C35] p-4 text-right space-y-2">
-        <h3 className="text-xs font-bold text-brand-secondary">مراحل بعدی پس از ثبت واقعی:</h3>
+        <h3 className="text-xs font-bold text-brand-secondary">مراحل بعدی:</h3>
         <ol className="list-decimal pr-5 text-xs text-[#E7EEEE] space-y-1.5 leading-6">
           <li>بررسی تصاویر و مشخصات توسط کارشناسان مهرآوا</li>
           <li>تماس با شما جهت اعلام محدوده ارزیابی اولیه و هماهنگی زمان</li>
           <li>سنجش عیار و وزن دقیق به صورت حضوری یا تحویل هماهنگ‌شده</li>
           <li>اعلام قیمت نهایی و تسویه پس از تأیید شما</li>
         </ol>
-      </div>
-
-      {/* Honest Frontend-only Notice */}
-      <div className="max-w-lg mx-auto p-3.5 bg-[#082C35] border border-brand-secondary/35 text-[11px] text-[#A8BCC0] flex items-start gap-2 text-right leading-5">
-        <Info className="w-4 h-4 text-brand-secondary shrink-0 mt-0.5" />
-        <span>
-          <strong className="text-[#E7EEEE]">توجه مهم:</strong> این پروژه در فاز مهاجرت فرانت‌اند قرار دارد و به
-          پایگاه‌داده یا سرور ارسال درخواست متصل نیست؛ بنابراین اطلاعات و تصاویر شما
-          به سرورهای مهرآوا ارسال نشده و کد پیگیری واقعی صادر نگردیده است.
-        </span>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

@@ -24,8 +24,8 @@ export default async function AdminDashboardPage() {
     { label: "محصولات منتشرشده", value: published },
     { label: "پیش‌نویس‌ها", value: drafts },
     { label: "دسته‌بندی‌ها", value: categories },
-    { label: "استعلام‌های جدید", value: newInquiries },
-    { label: "درخواست‌های طلای کارکرده", value: newUsedGold },
+    { label: "سفارش و پیام جدید", value: newInquiries, href: "/admin/requests?kind=all&status=NEW" },
+    { label: "طلای کارکرده‌ی جدید", value: newUsedGold, href: "/admin/used-gold" },
   ];
 
   return (
@@ -43,12 +43,23 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        {stats.map((s) => (
-          <div key={s.label} className="admin-card p-4">
-            <div className="text-xs text-slate-500">{s.label}</div>
-            <div className="text-2xl font-bold text-slate-900 mt-1">{toPersianDigits(s.value)}</div>
-          </div>
-        ))}
+        {stats.map((s) => {
+          const body = (
+            <>
+              <div className="text-xs text-slate-500">{s.label}</div>
+              <div className="text-2xl font-bold text-slate-900 mt-1">{toPersianDigits(s.value)}</div>
+            </>
+          );
+          return "href" in s && s.href ? (
+            <Link key={s.label} href={s.href} className={`admin-card p-4 hover:border-brand-primary/40 ${s.value > 0 ? "ring-1 ring-amber-300" : ""}`}>
+              {body}
+            </Link>
+          ) : (
+            <div key={s.label} className="admin-card p-4">
+              {body}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

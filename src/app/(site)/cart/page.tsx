@@ -6,31 +6,31 @@ import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { formatTomanFa, toPersianDigits } from "@/lib/persian";
 import { formatPriceShort, priceFrom } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
+import { OrderRequestForm } from "@/components/OrderRequestForm";
 
 export default function CartPage() {
   const { cart, cartCount, productsLoading, updateQuantity, removeFromCart, clearCart } = useStore();
-  const [submitted, setSubmitted] = useState(false);
+  const [reference, setReference] = useState<string | null>(null);
 
   const totalEstimate = cart.reduce(
     (sum, item) => sum + (priceFrom(item.product.price) ?? 0) * item.quantity,
     0
   );
 
-  if (submitted) {
+  if (reference !== null) {
     return (
       <div className="pls-container py-16 max-w-lg mx-auto text-center text-white">
         <CheckCircle2 className="w-14 h-14 text-brand-secondary mx-auto mb-4" />
-        <h1 className="text-2xl font-heading-bold text-brand-secondary mb-2">
-          پیش‌سفارش شما ثبت شد (نسخه نمایشی فرانت‌اند)
-        </h1>
-        <p className="text-xs text-brand-text leading-7 mb-6">
-          این بخش در نسخه مهاجرت فرانت‌اند به صورت شبیه‌سازی‌شده عمل می‌کند و به
-          درگاه پرداخت یا سرور ووکامرس متصل نیست.
+        <h1 className="text-2xl font-heading-bold text-gold mb-2">سفارش شما ثبت شد</h1>
+        {reference && (
+          <p className="text-sm text-brand-text mb-2">
+            شماره پیگیری: <span dir="ltr" className="inline-block font-bold text-brand-secondary">{reference}</span>
+          </p>
+        )}
+        <p className="text-xs text-alukas-muted leading-7 mb-6">
+          کارشناسان مهرآوا به‌زودی برای تأیید وزن، قیمت نهایی بر اساس نرخ روز و نحوه‌ی پرداخت با شما تماس می‌گیرند.
         </p>
-        <Link
-          href="/shop"
-          className="inline-block px-7 py-3 bg-brand-secondary text-brand-primary text-xs font-bold"
-        >
+        <Link href="/shop" className="btn-ghost h-11 px-7 text-sm">
           بازگشت به فروشگاه
         </Link>
       </div>
@@ -134,18 +134,16 @@ export default function CartPage() {
                 </div>
               )}
               <p className="text-[11px] text-alukas-muted leading-6">
-                قیمت نهایی پس از تأیید وزن دقیق توسط کارشناسان گالری مهرآوا محاسبه می‌شود.
+                پرداخت آنلاین فعلاً فعال نیست؛ پس از ثبت، کارشناسان ما برای تأیید وزن دقیق و قیمت نهایی بر اساس نرخ روز با شما تماس می‌گیرند.
               </p>
-              <button
-                type="button"
-                onClick={() => {
+              <OrderRequestForm
+                items={cart.map((i) => ({ id: i.product.id, quantity: i.quantity }))}
+                onDone={(ref) => {
                   clearCart();
-                  setSubmitted(true);
+                  setReference(ref);
+                  window.scrollTo({ top: 0 });
                 }}
-                className="w-full py-3 bg-brand-secondary text-brand-primary text-xs font-bold hover:bg-brand-secondary-light transition-colors"
-              >
-                ثبت پیش‌سفارش (دموی فرانت‌اند)
-              </button>
+              />
             </div>
           </div>
         )}

@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { toPersianDigits } from "@/lib/persian";
@@ -8,6 +7,7 @@ import { prisma } from "@/server/db";
 import { normalizeMobile } from "@/server/auth/mobile";
 import { getDummyHash, verifyPassword } from "@/server/auth/password";
 import { createSession, destroySession, PANEL_ROLES } from "@/server/auth/session";
+import { clientIp } from "@/server/client-ip";
 import { clearFailures, recordFailure, retryAfterMs } from "@/server/auth/throttle";
 
 export interface LoginState {
@@ -35,7 +35,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const mobile = normalizeMobile(parsed.data.mobile);
   if (!mobile) return { error: "شماره موبایل معتبر نیست.", mobile: rawMobile };
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip = await clientIp();
   const keys = [`m:${mobile}`, ...(ip ? [`ip:${ip}`] : [])];
   const wait = Math.max(...keys.map((k) => retryAfterMs(k)));
   if (wait > 0) {

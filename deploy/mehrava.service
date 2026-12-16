@@ -1,0 +1,22 @@
+# systemd unit: copy to /etc/systemd/system/mehrava.service, then
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mehrava
+# Logs: journalctl -u mehrava -f
+
+[Unit]
+Description=MehrAva gold shop (Next.js)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=mehrava
+WorkingDirectory=/srv/mehrava
+EnvironmentFile=/srv/mehrava/.env
+Environment=NODE_ENV=production
+Environment=PRISMA_HIDE_UPDATE_MESSAGE=1
+# Only nginx talks to the app; port 3000 is not reachable from outside.
+ExecStart=/usr/bin/npx next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -20,6 +20,8 @@ interface StepReviewSubmitProps {
   onSubmit: () => void;
   isSubmitting: boolean;
   consentError?: string;
+  /** Error from the server after submitting. */
+  submitError?: string;
 }
 
 export function StepReviewSubmit({
@@ -30,6 +32,7 @@ export function StepReviewSubmit({
   onSubmit,
   isSubmitting,
   consentError,
+  submitError,
 }: StepReviewSubmitProps) {
   return (
     <div className="space-y-6">
@@ -195,6 +198,12 @@ export function StepReviewSubmit({
           </p>
         )}
       </div>
+
+      {submitError && (
+        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 p-3 text-xs leading-6 text-red-200">
+          {submitError}
+        </p>
+      )}
 
       {/* Navigation */}
       <div className="pt-2 flex items-center justify-between gap-3">

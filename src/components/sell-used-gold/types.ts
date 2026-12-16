@@ -39,7 +39,6 @@ export interface UsedGoldFormData {
 }
 
 export interface UsedGoldSubmissionResult {
-  isDemo: true;
   referenceLabel: string;
   submittedAt: string;
 }
@@ -86,22 +85,4 @@ export function normalizeDigitsToEnglish(input: string): string {
 export function isValidIranMobile(input: string): boolean {
   const clean = normalizeDigitsToEnglish(input).replace(/[\s-]/g, "");
   return /^09\d{9}$/.test(clean);
-}
-
-/**
- * Isolated submission adapter.
- * In this frontend-only migration phase, no backend endpoint exists.
- * Replace this function with an API call when backend integration is added.
- */
-export async function submitUsedGoldRequestDemo(
-  _data: UsedGoldFormData
-): Promise<UsedGoldSubmissionResult> {
-  return {
-    isDemo: true,
-    referenceLabel: "DEMO-FRONTEND-PREVIEW",
-    submittedAt: new Date().toLocaleTimeString("fa-IR", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-  };
 }
