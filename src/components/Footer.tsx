@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { Award, CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
+import { Award, CheckCircle2, Clock, Mail, MapPin, Phone, ShieldCheck, Smartphone, Truck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { toPersianDigits } from "@/lib/persian";
-import { TrustSeals, type EnamadConfig } from "@/components/TrustSeals";
+import { TrustSeals } from "@/components/TrustSeals";
+import { SocialLinks } from "@/components/SocialLinks";
+import { telHref } from "@/lib/site-settings";
 
-export function Footer({ enamad }: { enamad: EnamadConfig }) {
-  const { categories } = useStore();
+const TRUST_ICONS = [ShieldCheck, Award, Truck, CheckCircle2];
+
+export function Footer() {
+  const { categories, site } = useStore();
+  const { contact, footer } = site;
+  const phoneHref = telHref(contact.phone);
+  const mobileHref = telHref(contact.mobile);
 
   return (
     <footer
@@ -17,61 +24,21 @@ export function Footer({ enamad }: { enamad: EnamadConfig }) {
       {/* Features Box Strip */}
       <div className="border-b border-alukas-border bg-brand-primary">
         <div className="pls-container grid grid-cols-2 lg:grid-cols-4 gap-6 py-8">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-brand-primary-dark border border-brand-secondary/40 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-brand-secondary" />
-            </div>
-            <div>
-              <div className="text-sm font-heading-bold text-white">
-                تضمین اصالت ۱۸ عیار
+          {footer.trustItems.map((item, i) => {
+            const Icon = TRUST_ICONS[i] ?? ShieldCheck;
+            if (!item.title) return null;
+            return (
+              <div key={i} className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-brand-primary-dark border border-brand-secondary/40 flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5 text-brand-secondary" />
+                </div>
+                <div>
+                  <div className="text-sm font-heading-bold text-white">{item.title}</div>
+                  {item.subtitle && <div className="text-xs text-alukas-muted">{item.subtitle}</div>}
+                </div>
               </div>
-              <div className="text-xs text-alukas-muted">
-                عیار استاندارد ۷۵۰ با کد معتبر
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-brand-primary-dark border border-brand-secondary/40 flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5 text-brand-secondary" />
-            </div>
-            <div>
-              <div className="text-sm font-heading-bold text-white">
-                فاکتور رسمی گالری
-              </div>
-              <div className="text-xs text-alukas-muted">
-                ارائه فاکتور معتبر به نام خریدار
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-brand-primary-dark border border-brand-secondary/40 flex items-center justify-center shrink-0">
-              <Truck className="w-5 h-5 text-brand-secondary" />
-            </div>
-            <div>
-              <div className="text-sm font-heading-bold text-white">
-                ارسال بیمه‌شده سراسری
-              </div>
-              <div className="text-xs text-alukas-muted">
-                بسته‌بندی لوکس و ارسال مطمئن
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-full bg-brand-primary-dark border border-brand-secondary/40 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-5 h-5 text-brand-secondary" />
-            </div>
-            <div>
-              <div className="text-sm font-heading-bold text-white">
-                خرید طلای دست دوم
-              </div>
-              <div className="text-xs text-alukas-muted">
-                قیمت‌گذاری شفاف بر اساس نرخ روز
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 
@@ -86,10 +53,8 @@ export function Footer({ enamad }: { enamad: EnamadConfig }) {
                 className="h-11 w-auto object-contain"
               />
             </Link>
-            <p className="text-xs text-alukas-muted leading-7 mb-4">
-              گالری طلا و جواهر مهرآوا با ارائه کلکسیونی منتخب از زیورآلات طلای ۱۸ عیار،
-              ترکیبی از ظرافت طراحی مدرن و اصالت هنر ایرانی را به شما هدیه می‌دهد.
-            </p>
+            {footer.aboutText && <p className="text-xs text-alukas-muted leading-7 mb-4">{footer.aboutText}</p>}
+            <SocialLinks social={site.social} />
           </div>
 
           {/* Col 2: Quick Links */}
@@ -157,22 +122,53 @@ export function Footer({ enamad }: { enamad: EnamadConfig }) {
               اطلاعات تماس
             </h4>
             <ul className="space-y-3 text-xs text-brand-text">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-brand-secondary shrink-0 mt-0.5" />
-                <span>تهران — گالری تخصصی طلا و جواهر مهرآوا</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-brand-secondary shrink-0" />
-                <span dir="ltr">۰۲۱ - ۲۲۰۰ ۰۰۰۰</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-brand-secondary shrink-0" />
-                <span>info@mehrava-gold.ir</span>
-              </li>
+              {contact.address && (
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-brand-secondary shrink-0 mt-0.5" />
+                  <span className="leading-6">
+                    {contact.address}
+                    {contact.mapUrl && (
+                      <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="mr-2 text-brand-secondary hover:text-white">
+                        مسیریابی
+                      </a>
+                    )}
+                  </span>
+                </li>
+              )}
+              {contact.phone && (
+                <li className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-brand-secondary shrink-0" />
+                  <a href={phoneHref || undefined} dir="ltr" className="hover:text-brand-secondary">
+                    {contact.phone}
+                  </a>
+                </li>
+              )}
+              {contact.mobile && (
+                <li className="flex items-center gap-2.5">
+                  <Smartphone className="w-4 h-4 text-brand-secondary shrink-0" />
+                  <a href={mobileHref || undefined} dir="ltr" className="hover:text-brand-secondary">
+                    {contact.mobile}
+                  </a>
+                </li>
+              )}
+              {contact.email && (
+                <li className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-brand-secondary shrink-0" />
+                  <a href={`mailto:${contact.email}`} className="hover:text-brand-secondary">
+                    {contact.email}
+                  </a>
+                </li>
+              )}
+              {contact.workingHours && (
+                <li className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-brand-secondary shrink-0" />
+                  <span>{contact.workingHours}</span>
+                </li>
+              )}
             </ul>
 
             <h4 className="text-sm font-heading-bold text-brand-secondary mt-7 mb-3">نماد اعتماد</h4>
-            <TrustSeals enamad={enamad} />
+            <TrustSeals enamad={site.enamad} />
           </div>
         </div>
       </div>
@@ -180,10 +176,8 @@ export function Footer({ enamad }: { enamad: EnamadConfig }) {
       {/* Copyright */}
       <div className="pls-footer-copyright border-t border-alukas-border py-5 text-center text-xs text-alukas-muted bg-brand-primary-dark">
         <div className="pls-container flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© ۱۴۰۴ گالری طلا و جواهر مهرآوا. تمامی حقوق محفوظ است.</span>
-          <span className="text-brand-secondary/80">
-            طلای ۱۸ عیار استاندارد · به‌روزرسانی لحظه‌ای نرخ طلا
-          </span>
+          {footer.copyrightText && <span>{footer.copyrightText}</span>}
+          {footer.taglineText && <span className="text-brand-secondary/80">{footer.taglineText}</span>}
         </div>
       </div>
     </footer>

@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { CartItem, CategoryInfo, GoldRatePayload, Product } from "@/types/product";
+import type { SiteSettings } from "@/lib/site-settings";
 
 interface StoreContextValue {
   categories: CategoryInfo[];
@@ -28,6 +29,8 @@ interface StoreContextValue {
   goldRate: GoldRatePayload | null;
   goldLoading: boolean;
   refreshGoldRate: () => Promise<boolean>;
+  site: SiteSettings;
+  headerRateEnabled: boolean;
 }
 
 interface CartLine {
@@ -59,9 +62,13 @@ const isLine = (v: unknown): v is CartLine =>
 
 export function StoreProvider({
   categories,
+  site,
+  headerRateEnabled,
   children,
 }: {
   categories: CategoryInfo[];
+  site: SiteSettings;
+  headerRateEnabled: boolean;
   children: React.ReactNode;
 }) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -230,6 +237,8 @@ export function StoreProvider({
         goldRate,
         goldLoading,
         refreshGoldRate,
+        site,
+        headerRateEnabled,
       }}
     >
       {children}

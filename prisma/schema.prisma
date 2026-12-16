@@ -146,6 +146,15 @@ model ProductAttribute {
 // ───────────────────────── Store settings & rates ─────────────────────────
 
 /// Single-row settings table (id = 1). Mirrors `mehrava_gold_*` options.
+/// Editable storefront content (contact, footer, header strip, social, trust seal, SEO); single row, id = 1.
+/// `data` is validated by src/lib/site-settings.ts; missing or invalid keys fall back to defaults.
+model SiteSettings {
+  id          Int      @id @default(1)
+  data        Json     @default("{}")
+  updatedById Int?
+  updatedAt   DateTime @updatedAt
+}
+
 model StoreSettings {
   id                 Int        @id @default(1)
   rateMode           String     @default("manual") // manual | auto

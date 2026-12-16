@@ -16,6 +16,7 @@ import { useProductSearch } from "@/hooks/useProductSearch";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
 import { HeaderRate } from "@/components/HeaderRate";
+import { telHref } from "@/lib/site-settings";
 
 const PRIMARY_NAV = [
   { label: "صفحه اصلی", href: "/" },
@@ -36,6 +37,8 @@ export function Header() {
     setMiniCartOpen,
     setSearchOpen,
     setMobileMenuOpen,
+    site,
+    headerRateEnabled,
   } = useStore();
 
   const [isSticked, setIsSticked] = useState(false);
@@ -74,12 +77,13 @@ export function Header() {
       className="pls-site-header header-1 pls-mobile-header-1 header-sticky bg-brand-primary text-white border-b border-alukas-border"
     >
       {/* Topbar — Desktop (Darker Teal #041E25) */}
+      {site.header.showTopbar && (
       <div className="pls-header-topbar hidden lg:block bg-brand-primary-dark text-brand-text text-xs border-b border-alukas-border">
         <div className="pls-container flex items-center justify-between py-2">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-brand-secondary" />
-              <span>به گالری طلا و جواهر مهرآوا خوش آمدید — تضمین اصالت ۱۸ عیار</span>
+              <span>{site.header.topbarText}</span>
             </span>
           </div>
           <div className="flex items-center gap-5">
@@ -98,7 +102,7 @@ export function Header() {
             </Link>
             <span className="opacity-25">|</span>
             <a
-              href="tel:02100000000"
+              href={telHref(site.contact.phone) || "/contact"}
               className="flex items-center gap-1 hover:text-brand-secondary transition-colors"
             >
               <Phone className="w-3.5 h-3.5 text-brand-secondary" />
@@ -107,6 +111,7 @@ export function Header() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Header — Desktop (Deep Teal #062B35) */}
       <div
@@ -218,7 +223,7 @@ export function Header() {
 
           {/* Left col in RTL: Account, Wishlist, Cart */}
           <div className="col-span-4 flex items-center justify-end gap-5 text-white">
-            <HeaderRate />
+            {headerRateEnabled && <HeaderRate />}
 
             <Link
               href="/about-us"
@@ -409,9 +414,11 @@ export function Header() {
         </div>
 
         {/* Live rate stays visible on phones too, also when the header is sticky. */}
-        <div className="basis-full pt-2.5 flex justify-center">
-          <HeaderRate className="w-full justify-center" />
-        </div>
+        {headerRateEnabled && (
+          <div className="basis-full pt-2.5 flex justify-center">
+            <HeaderRate className="w-full justify-center" />
+          </div>
+        )}
       </div>
     </header>
   );
