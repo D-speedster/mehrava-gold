@@ -10,6 +10,15 @@
   font-display: swap;
 }
 
+/* The body font ships one weight; bold text (prices, buttons) uses Alibaba Bold instead of a smeared fake bold. */
+@font-face {
+  font-family: "IRANYekanX";
+  src: url("/fonts/Alibaba-bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Alibaba";
   src: url("/fonts/Alibaba-regular.woff2") format("woff2");
@@ -71,14 +80,26 @@ body {
   font-family: "IRANYekanX", Tahoma, Arial, sans-serif;
   color: var(--color-text-body);
   background-color: var(--color-surface-page);
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 14px;
+  line-height: 1.8;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Never fake bold/italic: medium falls back to regular, bold uses the real bold face above. */
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 640px) {
+  body {
+    font-size: 15px;
+  }
 }
 
 h1, h2, h3, h4, .font-heading {
   font-family: "Alibaba", "IRANYekanX", Tahoma, sans-serif;
+  line-height: 1.5;
 }
 
 .font-heading-bold {
@@ -220,6 +241,127 @@ h1, h2, h3, h4, .font-heading {
   .admin-card {
     @apply rounded-xl border border-slate-200 bg-white shadow-sm;
   }
+}
+
+/* ───────── Gold finish: gradient text, glow, buttons (used sparingly) ───────── */
+.text-gold {
+  background: linear-gradient(100deg, #f5e6c0 0%, #d9b97a 38%, #b48c4c 62%, #f0dcab 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: rgb(var(--rgb-brand-secondary) / 0.75);
+}
+
+/* Soft radial light behind a section, like light catching gold. */
+.gold-glow {
+  position: relative;
+  isolation: isolate;
+}
+.gold-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 0%, rgb(var(--rgb-brand-secondary) / 0.12), transparent 70%);
+}
+
+.hairline {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--rgb-brand-secondary) / 0.45), transparent);
+}
+
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #e9d29e, #c8a66a 45%, #a9843f);
+  color: #062b35;
+  font-weight: 700;
+  box-shadow: 0 6px 22px -8px rgb(var(--rgb-brand-secondary) / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.btn-gold::after {
+  /* A light sweep across the button every few seconds. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: gold-sheen 4.5s ease-in-out infinite;
+}
+.btn-gold:hover {
+  box-shadow: 0 10px 30px -8px rgb(var(--rgb-brand-secondary) / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+.btn-gold:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--rgb-brand-secondary) / 0.45);
+  color: #fff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-ghost:hover {
+  border-color: rgb(var(--rgb-brand-secondary));
+  background: rgb(var(--rgb-brand-secondary) / 0.1);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gold-sheen {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Horizontal product rails: swipe on phones, snap to cards. */
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 44%;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-inline: 15px;
+  margin-inline: -15px;
+  scroll-padding-inline: 15px;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) {
+  .rail { grid-auto-columns: 30%; gap: 1.25rem; }
+}
+@media (min-width: 1024px) {
+  .rail { grid-auto-columns: calc((100% - 3 * 1.25rem) / 4); margin-inline: 0; padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-gold::after { animation: none; }
 }
 
 /* Horizontal scrollers (tabs, chips) without a visible scrollbar */

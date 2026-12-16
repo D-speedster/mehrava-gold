@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; sort?: string }>;
 }) {
   const [params, products, categories] = await Promise.all([searchParams, listProducts(), listCategories()]);
   return (
@@ -20,6 +20,7 @@ export default async function ShopPage({
       categories={categories}
       totalCount={products.length}
       initialQuery={params.q ?? ""}
+      initialSort={params.sort === "light" ? "light" : undefined}
     />
   );
 }

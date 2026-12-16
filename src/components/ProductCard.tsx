@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Eye, Heart, ShoppingBag } from "lucide-react";
 import { formatTomanFa } from "@/lib/persian";
-import { formatPriceShort } from "@/lib/price";
+import { priceFrom } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/types/product";
 
@@ -24,7 +24,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
   const wished = isInWishlist(product.id);
   const hoverImage = product.hoverImage;
   const { price } = product;
-  const priceLabel = formatPriceShort(price);
+  const amount = priceFrom(price);
 
   if (viewMode === "list") {
     return (
@@ -165,8 +165,16 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
           {/* Price; on desktop hover it slides to «add to cart». */}
           <div className="relative h-8 mt-auto pt-1 w-full overflow-hidden">
             <div className="transition-transform duration-300 lg:group-hover:-translate-y-8">
-              <div className="h-8 flex items-center justify-center text-xs sm:text-[13px] font-bold text-brand-secondary">
-                {priceLabel ?? "استعلام قیمت روز"}
+              <div className="h-8 flex items-baseline justify-center gap-1 whitespace-nowrap text-brand-secondary">
+                {amount === null ? (
+                  <span className="text-xs sm:text-[13px] font-bold">استعلام قیمت روز</span>
+                ) : (
+                  <>
+                    {price.kind === "estimate" && <span className="text-[10px] text-alukas-muted">حدودی</span>}
+                    <span className="text-[13px] sm:text-sm font-bold">{formatTomanFa(amount).replace(" تومان", "")}</span>
+                    <span className="text-[10px] text-alukas-muted">تومان</span>
+                  </>
+                )}
               </div>
               <div className="h-8 hidden lg:flex items-center justify-center">
                 <button

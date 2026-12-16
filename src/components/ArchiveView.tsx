@@ -15,6 +15,8 @@ interface ArchiveViewProps {
   totalCount: number;
   initialCategory?: CategoryInfo;
   initialQuery?: string;
+  /** «light» opens the shop sorted lightest first (home page «طلای سبک» link). */
+  initialSort?: "light";
 }
 
 type SortOption = "newest" | "weight-asc" | "weight-desc" | "sku";
@@ -26,10 +28,11 @@ export function ArchiveView({
   totalCount,
   initialCategory,
   initialQuery = "",
+  initialSort,
 }: ArchiveViewProps) {
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [weightFilter, setWeightFilter] = useState<WeightFilter>("all");
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [sortBy, setSortBy] = useState<SortOption>(initialSort === "light" ? "weight-asc" : "newest");
   const [perPage, setPerPage] = useState(12);
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");

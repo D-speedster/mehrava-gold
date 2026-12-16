@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,10 +10,10 @@ const SLIDES = [
     badge: "کلکسیون ویژه مهرآوا",
     title: "درخشش اصیل طلای ۱۸ عیار",
     subtitle:
-      "طراحی‌های ماندگار با الهام از هنر ایرانی، همراه با فاکتور رسمی و قیمت‌گذاری شفاف بر اساس نرخ لحظه‌ای طلا",
+      "طلای ۱۸ عیار سبک و ظریف، با فاکتور رسمی و قیمت بر اساس نرخ لحظه‌ای",
     ctaText: "مشاهده کلکسیون",
     ctaHref: "/shop",
-    secondaryText: "ست و مجموعه",
+    secondaryText: "ست‌ها",
     secondaryHref: "/product-category/ست-و-مجموعه",
     image: "/images/brand/hero-sapphire.png",
   },
@@ -22,10 +22,10 @@ const SLIDES = [
     badge: "ظرافت بی‌همتا",
     title: "انگشترهای خاص و مجلسی",
     subtitle:
-      "بیش از ۱۱۰ مدل انگشتر طلای ۱۸ عیار با تنوع وزن و طراحی برای سلیقه‌های مدرن و کلاسیک",
+      "انگشترهای سبک و خاص طلای ۱۸ عیار برای هر روز و هر مجلس",
     ctaText: "مشاهده انگشترها",
     ctaHref: "/product-category/انگشتر",
-    secondaryText: "فروش طلای دست دوم",
+    secondaryText: "فروش طلا",
     secondaryHref: "/sell-used-gold",
     image: "/images/brand/hero-ruby.png",
   },
@@ -33,97 +33,95 @@ const SLIDES = [
 
 export function HeroSlider() {
   const [current, setCurrent] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const go = (dir: 1 | -1) => setCurrent((prev) => (prev + dir + SLIDES.length) % SLIDES.length);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % SLIDES.length);
-    }, 6500);
+    const timer = setInterval(() => setCurrent((prev) => (prev + 1) % SLIDES.length), 6500);
     return () => clearInterval(timer);
-  }, []);
+  }, [current]); // restart the timer after a manual change
 
   const slide = SLIDES[current];
 
   return (
-    <section className="relative w-full bg-brand-primary overflow-hidden border-b border-alukas-border">
-      <div className="relative h-[480px] sm:h-[500px] lg:h-[560px]">
+    <section
+      className="relative w-full overflow-hidden bg-brand-primary-dark"
+      onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) > 40) go(dx > 0 ? 1 : -1); // RTL: swipe right = next
+      }}
+    >
+      <div className="relative h-[78svh] min-h-[520px] max-h-[680px] sm:h-[520px] sm:min-h-0 lg:h-[600px]">
         {SLIDES.map((s, idx) => (
           <div
             key={s.id}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              idx === current ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-            }`}
+            aria-hidden={idx !== current}
+            className={`absolute inset-0 transition-opacity duration-1000 ${idx === current ? "opacity-100" : "opacity-0"}`}
           >
             <img
               src={s.image}
-              alt={s.title}
-              className="w-full h-full object-cover object-center"
+              alt=""
+              className={`w-full h-full object-cover object-center transition-transform duration-[7000ms] ease-out ${
+                idx === current ? "scale-105" : "scale-100"
+              }`}
             />
-            {/* Phones: text sits at the bottom, so fade from the bottom; larger screens: from the text side. */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#062B35] via-[#062B35]/75 to-transparent sm:bg-gradient-to-l sm:from-[#062B35]/92 sm:via-[#062B35]/60" />
           </div>
         ))}
+        {/* Phones: fade from the bottom where the text sits; larger screens: from the text side. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark via-brand-primary-dark/60 to-transparent sm:bg-gradient-to-l sm:from-brand-primary-dark/95 sm:via-brand-primary-dark/55" />
+        {/* Warm light behind the headline */}
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-brand-secondary/20 blur-3xl sm:top-1/3 sm:bottom-auto" />
 
-        {/* Content */}
-        <div className="relative z-20 pls-container h-full flex items-end pb-14 sm:items-center sm:pb-0">
-          <div className="max-w-xl text-white">
-            <span className="inline-block px-3 py-1 mb-3 sm:mb-4 rounded-sm text-[11px] sm:text-xs font-medium bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/45">
-              {slide.badge}
-            </span>
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-heading-bold leading-tight mb-3 sm:mb-4 text-white">
+        <div className="relative z-10 pls-container h-full flex items-end pb-16 sm:items-center sm:pb-0">
+          <div key={slide.id} className="max-w-xl animate-[fadeUp_0.8s_ease-out]">
+            <span className="eyebrow mb-2">{slide.badge}</span>
+            <h1 className="text-gold font-heading-bold text-[28px] leading-[1.35] sm:text-5xl sm:leading-tight mb-3">
               {slide.title}
             </h1>
-            <p className="text-xs sm:text-base text-brand-text leading-6 sm:leading-7 mb-5 sm:mb-7 max-w-lg">
+            <p className="text-[13px] leading-7 text-brand-text/85 mb-6 max-w-md sm:text-base sm:leading-8">
               {slide.subtitle}
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={slide.ctaHref}
-                className="px-6 sm:px-7 py-2.5 sm:py-3 rounded-sm bg-brand-secondary text-brand-primary text-xs sm:text-sm font-bold hover:bg-brand-secondary-light transition-colors"
-              >
+            <div className="flex items-center gap-3">
+              <Link href={slide.ctaHref} className="btn-gold h-11 px-7 text-sm">
                 {slide.ctaText}
               </Link>
-              <Link
-                href={slide.secondaryHref}
-                className="px-6 sm:px-7 py-2.5 sm:py-3 rounded-sm border border-brand-secondary/60 text-white text-xs sm:text-sm font-medium hover:bg-brand-secondary hover:text-brand-primary transition-colors"
-              >
+              <Link href={slide.secondaryHref} className="btn-ghost h-11 px-5 text-sm">
                 {slide.secondaryText}
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Controls */}
+        {/* Arrows on larger screens only; phones swipe. */}
         <button
           type="button"
-          onClick={() =>
-            setCurrent((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
-          }
+          onClick={() => go(-1)}
           aria-label="اسلاید قبلی"
-          className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-primary-dark/70 hover:bg-brand-secondary text-white hover:text-brand-primary items-center justify-center transition-colors border border-brand-secondary/30"
+          className="hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-brand-secondary/30 text-white/80 hover:text-brand-secondary hover:border-brand-secondary items-center justify-center transition-colors"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
         <button
           type="button"
-          onClick={() => setCurrent((prev) => (prev + 1) % SLIDES.length)}
+          onClick={() => go(1)}
           aria-label="اسلاید بعدی"
-          className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-brand-primary-dark/70 hover:bg-brand-secondary text-white hover:text-brand-primary items-center justify-center transition-colors border border-brand-secondary/30"
+          className="hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-brand-secondary/30 text-white/80 hover:text-brand-secondary hover:border-brand-secondary items-center justify-center transition-colors"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
           {SLIDES.map((s, idx) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setCurrent(idx)}
               aria-label={`اسلاید ${idx + 1}`}
-              className={`h-2 rounded-full transition-all ${
-                idx === current
-                  ? "w-7 bg-brand-secondary"
-                  : "w-2 bg-white/45 hover:bg-white"
+              className={`h-1 rounded-full transition-all duration-500 ${
+                idx === current ? "w-8 bg-brand-secondary" : "w-3 bg-white/35"
               }`}
             />
           ))}
