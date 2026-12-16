@@ -33,7 +33,7 @@ export function QuickViewModal() {
           <X className="w-4 h-4" />
         </button>
 
-        <div className="bg-white aspect-square">
+        <div className="bg-black aspect-square">
           <img
             src={quickViewProduct.image}
             alt={quickViewProduct.title}

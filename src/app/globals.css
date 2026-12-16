@@ -47,6 +47,17 @@
 
   --color-border: rgba(200, 166, 106, 0.22);
 
+  /* Same colors as "R G B" channels, so Tailwind opacity modifiers (e.g. border-brand-secondary/30) work. */
+  --rgb-brand-primary: 6 43 53;
+  --rgb-brand-primary-dark: 4 30 37;
+  --rgb-brand-primary-light: 10 63 77;
+  --rgb-brand-secondary: 200 166 106;
+  --rgb-brand-secondary-dark: 176 140 79;
+  --rgb-brand-secondary-light: 216 190 142;
+  --rgb-text-on-dark: 231 238 238;
+  --rgb-surface-elevated: 10 56 69;
+  --rgb-text-muted: 168 188 192;
+
   --pls-container-width: 1396px;
   --pls-sticky-header-height: 68px;
 }
@@ -83,100 +94,27 @@ h1, h2, h3, h4, .font-heading {
   padding-right: 15px;
 }
 
-/* Live Gold Bar — preserved from mehrava-live-gold/assets/css/front.css */
-.mehrava-gold-bar {
-  direction: rtl;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 16px;
-  background: #fbf9f0;
-  border-bottom: 1px solid #e8e0c8;
-  font-family: "IRANYekanX", Tahoma, Arial, sans-serif;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: #333333;
-  white-space: nowrap;
-  z-index: 60;
-}
-
-.mgb-label {
-  color: #8a7a30;
-  font-weight: 700;
-}
-
-.mgb-price {
-  color: #333333;
-  font-weight: 600;
-}
-
-.mgb-stale-label {
-  color: #b45309;
-  font-size: 0.72rem;
-  margin-right: 4px;
-}
-
-.mgb-no-rate {
-  color: #999999;
-}
-
-.mgb-change-up {
-  color: #16a34a;
-  font-weight: 600;
-}
-
-.mgb-change-down {
-  color: #dc2626;
-  font-weight: 600;
-}
-
-.mgb-change-zero {
-  color: #999999;
-}
-
-.mgb-time {
-  color: #777777;
-}
-
-.mgb-sep {
-  color: #c8bea0;
-}
-
-@media (max-width: 768px) {
-  .mehrava-gold-bar {
-    justify-content: center;
-    overflow-x: auto;
-    padding: 6px 12px;
-    font-size: 0.74rem;
-  }
-  .mgb-change-sep,
-  .mgb-change,
-  .mgb-time,
-  .mgb-time-sep {
-    display: none;
-  }
-}
-
-/* Alukas Product Card Hover Behavior — White Card on Dark Teal Page */
+/* Product card — dark surface that blends with the teal page (no white frame around photos) */
 .pls-product-inner {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface-card);
-  color: #062b35;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-surface-elevated);
+  border: 1px solid rgba(200, 166, 106, 0.14);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .pls-product-inner:hover {
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  border-color: rgba(200, 166, 106, 0.45);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 }
 
 .pls-product-image {
   position: relative;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: #000;
   aspect-ratio: 1 / 1;
 }
 
@@ -204,14 +142,14 @@ h1, h2, h3, h4, .font-heading {
 
 .pls-product-buttons {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 8px;
+  left: 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   z-index: 10;
   opacity: 0;
-  transform: translateX(-16px);
+  transform: translateX(-12px);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
@@ -220,7 +158,8 @@ h1, h2, h3, h4, .font-heading {
   transform: translateX(0);
 }
 
-@media (max-width: 1024px) {
+/* Touch screens have no hover: keep the buttons visible. */
+@media (max-width: 1023px) {
   .pls-product-buttons {
     opacity: 1;
     transform: translateX(0);
@@ -252,6 +191,26 @@ h1, h2, h3, h4, .font-heading {
 
 /* ───────── Admin panel (light, minimal) ───────── */
 @layer components {
+  /* Round icon button on product photos (in this layer so `hidden`/`lg:flex` utilities win). */
+  .pls-card-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(4, 30, 37, 0.7);
+    border: 1px solid rgba(200, 166, 106, 0.3);
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .pls-card-btn:hover {
+    background: var(--color-brand-secondary);
+    color: var(--color-brand-primary);
+  }
+
   .admin-input {
     @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-primary focus:ring-2 focus:ring-slate-200;
   }
@@ -261,4 +220,18 @@ h1, h2, h3, h4, .font-heading {
   .admin-card {
     @apply rounded-xl border border-slate-200 bg-white shadow-sm;
   }
+}
+
+/* Horizontal scrollers (tabs, chips) without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The search fields have their own clear button; hide the browser's blue one. */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
 }

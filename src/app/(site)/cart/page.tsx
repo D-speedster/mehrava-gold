@@ -61,64 +61,65 @@ export default function CartPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-8 divide-y divide-alukas-border border border-alukas-border bg-brand-primary-dark">
+            <div className="lg:col-span-8 rounded-md overflow-hidden divide-y divide-alukas-border border border-alukas-border bg-brand-primary-dark">
               {cart.map(({ product, quantity }) => {
                 const unitPrice = formatPriceShort(product.price);
 
                 return (
-                  <div key={product.id} className="p-4 flex items-center gap-4">
-                    <Link href={`/product/${product.slug}`} className="w-20 h-20 bg-white shrink-0">
-                      <img
-                        src={product.image}
-                        alt={product.title}
-                        className="w-full h-full object-cover"
-                      />
+                  <div key={product.id} className="p-3 sm:p-4 flex items-start sm:items-center gap-3 sm:gap-4">
+                    <Link href={`/product/${product.slug}`} className="w-20 h-20 rounded bg-black overflow-hidden shrink-0">
+                      <img src={product.image} alt={product.title} className="w-full h-full object-cover" />
                     </Link>
-                    <div className="flex-1 min-w-0">
-                      <Link
-                        href={`/product/${product.slug}`}
-                        className="text-sm font-medium text-white hover:text-brand-secondary"
-                      >
-                        {product.title}
-                      </Link>
-                      <div className="text-xs text-alukas-muted mt-1">
-                        {product.category} {product.weightText ? `· ${product.weightText}` : ""}
+                    {/* Phones: controls go under the title; larger screens: one row. */}
+                    <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                      <div className="flex-1 min-w-0">
+                        <Link
+                          href={`/product/${product.slug}`}
+                          className="block text-sm font-medium text-white hover:text-brand-secondary line-clamp-1"
+                        >
+                          {product.title}
+                        </Link>
+                        <div className="text-xs text-alukas-muted mt-0.5 line-clamp-1">
+                          {product.category} {product.weightText ? `· ${product.weightText}` : ""}
+                        </div>
+                        <div className="text-xs font-bold text-brand-secondary mt-1">{unitPrice ?? "استعلام قیمت"}</div>
                       </div>
-                      <div className="text-xs font-bold text-brand-secondary mt-1">
-                        {unitPrice ?? "استعلام قیمت"}
+                      <div className="flex items-center gap-2">
+                        <div className="inline-flex items-center rounded-sm border border-alukas-border bg-brand-primary">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(product.id, quantity - 1)}
+                            className="p-2 hover:bg-surface-elevated text-white"
+                            aria-label="کاهش تعداد"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="px-3 text-xs text-white">{toPersianDigits(quantity)}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(product.id, quantity + 1)}
+                            className="p-2 hover:bg-surface-elevated text-white"
+                            aria-label="افزایش تعداد"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(product.id)}
+                          className="p-2 text-alukas-muted hover:text-red-400"
+                          aria-label="حذف"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
-                    <div className="inline-flex items-center border border-alukas-border bg-brand-primary">
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(product.id, quantity - 1)}
-                        className="p-2 hover:bg-surface-elevated text-white"
-                      >
-                        <Minus className="w-3 h-3" />
-                      </button>
-                      <span className="px-3 text-xs text-white">{toPersianDigits(quantity)}</span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(product.id, quantity + 1)}
-                        className="p-2 hover:bg-surface-elevated text-white"
-                      >
-                        <Plus className="w-3 h-3" />
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeFromCart(product.id)}
-                      className="p-2 text-alukas-muted hover:text-red-400"
-                      aria-label="حذف"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 );
               })}
             </div>
 
-            <div className="lg:col-span-4 border border-brand-secondary/35 p-6 bg-brand-primary-dark h-fit space-y-4">
+            <div className="lg:col-span-4 rounded-md border border-brand-secondary/25 p-5 sm:p-6 bg-brand-primary-dark h-fit space-y-4">
               <h2 className="text-base font-heading-bold text-brand-secondary pb-3 border-b border-alukas-border">
                 خلاصه سبد خرید
               </h2>

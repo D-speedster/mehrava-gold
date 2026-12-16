@@ -71,14 +71,14 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
       <div className="pls-container grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
         {/* Gallery (White frame preserving original product image) */}
         <div className="md:col-span-6">
-          <div className="relative bg-white border border-brand-secondary/30 aspect-square overflow-hidden group">
+          <div className="relative bg-black rounded-md border border-brand-secondary/20 aspect-square overflow-hidden group">
             <img
               src={product.image}
               alt={product.title}
               className="w-full h-full object-cover"
             />
             {product.isNew && (
-              <span className="absolute top-4 right-4 px-3 py-1 text-xs font-medium bg-alukas-new text-white">
+              <span className="absolute top-3 right-3 rounded-sm px-2.5 py-1 text-xs font-medium bg-black/60 text-brand-secondary backdrop-blur-sm">
                 جدید
               </span>
             )}
@@ -115,11 +115,11 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
           </div>
 
           {/* Live Gold Price & Breakdown Box */}
-          <div className="bg-brand-primary-dark border border-brand-secondary/35 p-4 mb-6 space-y-3">
+          <div className="rounded-md bg-brand-primary-dark border border-brand-secondary/25 p-4 mb-6 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="text-brand-secondary font-bold">نرخ لحظه‌ای طلای ۱۸ عیار:</span>
               <span className="font-bold text-white">
-                {liveRate ? formatTomanFa(liveRate) : "در حال دریافت..."}
+                {liveRate ? formatTomanFa(liveRate) : goldRate ? "در دسترس نیست" : "در حال دریافت..."}
               </span>
             </div>
 
@@ -193,7 +193,7 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
             <button
               type="button"
               onClick={handleAdd}
-              className="flex-1 min-w-[180px] h-11 bg-brand-secondary text-brand-primary text-xs sm:text-sm font-bold hover:bg-brand-secondary-light transition-colors flex items-center justify-center gap-2"
+              className="flex-1 min-w-0 h-11 rounded-sm bg-brand-secondary text-brand-primary text-xs sm:text-sm font-bold hover:bg-brand-secondary-light transition-colors flex items-center justify-center gap-2"
             >
               {addedFeedback ? (
                 <>
@@ -212,7 +212,7 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
               type="button"
               onClick={() => toggleWishlist(product.id)}
               aria-label="افزودن به علاقه‌مندی‌ها"
-              className={`h-11 px-4 border border-alukas-border flex items-center justify-center transition-colors ${
+              className={`h-11 px-4 shrink-0 rounded-sm border border-alukas-border flex items-center justify-center transition-colors ${
                 wished
                   ? "text-red-400 border-red-400/40 bg-red-950/30"
                   : "text-white hover:border-brand-secondary"
@@ -340,7 +340,7 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
           <img
             src={product.image}
             alt={product.title}
-            className="max-w-full max-h-[88vh] object-contain bg-white"
+            className="max-w-full max-h-[88vh] object-contain"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

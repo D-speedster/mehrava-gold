@@ -15,6 +15,7 @@ import {
 import { useProductSearch } from "@/hooks/useProductSearch";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
+import { HeaderRate } from "@/components/HeaderRate";
 
 const PRIMARY_NAV = [
   { label: "صفحه اصلی", href: "/" },
@@ -178,7 +179,7 @@ export function Header() {
                         <img
                           src={p.image}
                           alt={p.title}
-                          className="w-12 h-12 object-cover bg-white shrink-0"
+                          className="w-12 h-12 rounded object-cover bg-black shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-medium text-white truncate">
@@ -217,12 +218,7 @@ export function Header() {
 
           {/* Left col in RTL: Account, Wishlist, Cart */}
           <div className="col-span-4 flex items-center justify-end gap-5 text-white">
-            <Link
-              href="/sell-used-gold"
-              className="hidden xl:inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 bg-brand-secondary text-brand-primary font-bold hover:bg-brand-secondary-light transition-colors"
-            >
-              <span>فروش طلای شما</span>
-            </Link>
+            <HeaderRate />
 
             <Link
               href="/about-us"
@@ -230,7 +226,6 @@ export function Header() {
               className="flex items-center gap-1.5 text-xs text-brand-text hover:text-brand-secondary transition-colors"
             >
               <User className="w-5 h-5 stroke-[1.6]" />
-              <span className="hidden xl:inline">گالری مهرآوا</span>
             </Link>
 
             <Link
@@ -239,9 +234,11 @@ export function Header() {
               className="relative flex items-center gap-1 text-brand-text hover:text-brand-secondary transition-colors"
             >
               <Heart className="w-5 h-5 stroke-[1.6]" />
-              <span className="absolute -top-2 -left-2 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-secondary text-brand-primary font-bold text-[10px] flex items-center justify-center">
-                {toPersianDigits(wishlistIds.length)}
-              </span>
+              {wishlistIds.length > 0 && (
+                <span className="absolute -top-2 -left-2 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-secondary text-brand-primary font-bold text-[10px] flex items-center justify-center">
+                  {toPersianDigits(wishlistIds.length)}
+                </span>
+              )}
             </Link>
 
             <button
@@ -251,10 +248,12 @@ export function Header() {
               className="relative flex items-center gap-1.5 text-brand-text hover:text-brand-secondary transition-colors"
             >
               <ShoppingBag className="w-5 h-5 stroke-[1.6]" />
-              <span className="absolute -top-2 -left-2 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-secondary text-brand-primary font-bold text-[10px] flex items-center justify-center">
-                {toPersianDigits(cartCount)}
-              </span>
-              <span className="text-xs hidden xl:inline mr-1">سبد خرید</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -left-2 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-secondary text-brand-primary font-bold text-[10px] flex items-center justify-center">
+                  {toPersianDigits(cartCount)}
+                </span>
+              )}
+              <span className="text-xs hidden xl:inline mr-1 whitespace-nowrap">سبد خرید</span>
             </button>
           </div>
         </div>
@@ -272,7 +271,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setCatOpen((v) => !v)}
-              className="flex items-center gap-2.5 bg-brand-secondary text-brand-primary px-5 py-3 text-xs font-bold hover:bg-brand-secondary-light transition-colors min-w-[220px] justify-between"
+              className="flex items-center gap-2.5 bg-brand-secondary text-brand-primary px-5 py-3 text-xs font-bold hover:bg-brand-secondary-light transition-colors justify-between xl:min-w-[220px]"
             >
               <span className="flex items-center gap-2">
                 <Menu className="w-4 h-4 text-brand-primary" />
@@ -299,7 +298,7 @@ export function Header() {
                           <img
                             src={cat.image}
                             alt={cat.name}
-                            className="w-7 h-7 object-cover rounded-full border border-brand-secondary/40 bg-white"
+                            className="w-7 h-7 object-cover rounded-full border border-brand-secondary/40 bg-black"
                           />
                           <span>{cat.name}</span>
                         </span>
@@ -315,7 +314,7 @@ export function Header() {
                       onClick={() => setCatOpen(false)}
                       className="block px-4 py-2.5 text-xs font-bold text-brand-secondary hover:bg-surface-elevated text-center"
                     >
-                      مشاهده همه محصولات ({toPersianDigits(288)})
+                      مشاهده همه محصولات ({toPersianDigits(categories.reduce((n, c) => n + c.count, 0))})
                     </Link>
                   </li>
                 </ul>
@@ -324,12 +323,12 @@ export function Header() {
           </div>
 
           {/* Primary Menu */}
-          <nav aria-label="منوی اصلی" className="flex items-center gap-6">
+          <nav aria-label="منوی اصلی" className="flex items-center gap-4 xl:gap-6">
             {PRIMARY_NAV.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`py-3 text-[13px] font-medium transition-colors border-b-2 border-transparent hover:border-brand-secondary ${
+                className={`whitespace-nowrap py-3 text-[13px] font-medium transition-colors border-b-2 border-transparent hover:border-brand-secondary ${
                   item.highlight
                     ? "text-brand-secondary font-bold"
                     : "text-white hover:text-brand-secondary"
@@ -341,7 +340,7 @@ export function Header() {
           </nav>
 
           {/* Right/End info */}
-          <div className="text-xs text-alukas-muted flex items-center gap-2">
+          <div className="hidden xl:flex text-xs text-alukas-muted items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-brand-secondary inline-block" />
             <span>ارسال بیمه‌شده سراسری</span>
           </div>
@@ -350,7 +349,7 @@ export function Header() {
 
       {/* Mobile Header */}
       <div
-        className={`pls-header-mobile flex lg:hidden items-center justify-between px-4 py-3 bg-brand-primary text-white ${
+        className={`pls-header-mobile flex flex-wrap lg:hidden items-center justify-between px-4 py-3 bg-brand-primary text-white ${
           isSticked ? "pls-header-sticked" : ""
         }`}
       >
@@ -401,10 +400,17 @@ export function Header() {
             className="relative p-1.5 text-white hover:text-brand-secondary"
           >
             <ShoppingBag className="w-5 h-5" />
-            <span className="absolute top-0 left-0 min-w-[16px] h-[16px] rounded-full bg-brand-secondary text-brand-primary font-bold text-[9px] flex items-center justify-center">
-              {toPersianDigits(cartCount)}
-            </span>
+            {cartCount > 0 && (
+              <span className="absolute top-0 left-0 min-w-[16px] h-[16px] rounded-full bg-brand-secondary text-brand-primary font-bold text-[9px] flex items-center justify-center">
+                {toPersianDigits(cartCount)}
+              </span>
+            )}
           </button>
+        </div>
+
+        {/* Live rate stays visible on phones too, also when the header is sticky. */}
+        <div className="basis-full pt-2.5 flex justify-center">
+          <HeaderRate className="w-full justify-center" />
         </div>
       </div>
     </header>

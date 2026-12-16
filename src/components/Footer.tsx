@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
 import { Award, CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Truck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
@@ -8,16 +7,6 @@ import { toPersianDigits } from "@/lib/persian";
 
 export function Footer() {
   const { categories } = useStore();
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email.trim()) {
-      setSubscribed(true);
-      setEmail("");
-    }
-  };
 
   return (
     <footer
@@ -85,47 +74,10 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Newsletter Subscribe Band */}
-      <div className="footer-subscribe bg-brand-primary-dark border-b border-alukas-border py-12">
-        <div className="pls-container text-center max-w-xl mx-auto">
-          <h3 className="text-2xl font-heading-bold text-brand-secondary mb-2">
-            عضویت در خبرنامه گالری مهرآوا
-          </h3>
-          <p className="text-sm text-brand-text mb-6">
-            از جدیدترین کلکسیون‌ها، پیشنهادهای ویژه و تغییرات نرخ طلا مطلع شوید.
-          </p>
-          <form
-            onSubmit={handleSubscribe}
-            className="flex w-full border border-brand-secondary/40 bg-brand-primary focus-within:border-brand-secondary transition-colors"
-          >
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ایمیل خود را وارد کنید..."
-              className="flex-1 bg-transparent px-4 py-3 text-xs text-white placeholder:text-alukas-muted outline-none"
-            />
-            <button
-              type="submit"
-              className="px-7 py-3 bg-brand-secondary text-brand-primary text-xs font-bold hover:bg-brand-secondary-light transition-colors shrink-0"
-            >
-              عضویت
-            </button>
-          </form>
-          {subscribed && (
-            <span className="block mt-3 text-xs text-brand-secondary font-medium">
-              ایمیل شما با موفقیت ثبت شد.
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Main Footer Widgets */}
-      <div className="pls-footer-main py-12 bg-brand-primary-dark">
-        <div className="pls-container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="pls-footer-main py-10 sm:py-12 bg-brand-primary-dark">
+        <div className="pls-container grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-8">
           {/* Col 1: Brand */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="inline-block mb-4">
               <img
                 src="/images/brand/logo.png"
@@ -199,7 +151,7 @@ export function Footer() {
           </div>
 
           {/* Col 4: Contact */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h4 className="text-sm font-heading-bold text-brand-secondary mb-4">
               اطلاعات تماس
             </h4>

@@ -10,24 +10,24 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          primary: "var(--color-brand-primary)",
-          "primary-dark": "var(--color-brand-primary-dark)",
-          "primary-light": "var(--color-brand-primary-light)",
-          secondary: "var(--color-brand-secondary)",
-          "secondary-dark": "var(--color-brand-secondary-dark)",
-          "secondary-light": "var(--color-brand-secondary-light)",
-          text: "var(--color-text-on-dark)",
+          primary: "rgb(var(--rgb-brand-primary) / <alpha-value>)",
+          "primary-dark": "rgb(var(--rgb-brand-primary-dark) / <alpha-value>)",
+          "primary-light": "rgb(var(--rgb-brand-primary-light) / <alpha-value>)",
+          secondary: "rgb(var(--rgb-brand-secondary) / <alpha-value>)",
+          "secondary-dark": "rgb(var(--rgb-brand-secondary-dark) / <alpha-value>)",
+          "secondary-light": "rgb(var(--rgb-brand-secondary-light) / <alpha-value>)",
+          text: "rgb(var(--rgb-text-on-dark) / <alpha-value>)",
         },
         surface: {
           page: "var(--color-surface-page)",
           subtle: "var(--color-surface-subtle)",
           card: "var(--color-surface-card)",
-          elevated: "var(--color-surface-elevated)",
+          elevated: "rgb(var(--rgb-surface-elevated) / <alpha-value>)",
         },
         alukas: {
           heading: "var(--color-text-heading)",
           body: "var(--color-text-body)",
-          muted: "var(--color-text-muted)",
+          muted: "rgb(var(--rgb-text-muted) / <alpha-value>)",
           border: "var(--color-border)",
           hover: "var(--color-surface-elevated)",
           sale: "#ffa965",

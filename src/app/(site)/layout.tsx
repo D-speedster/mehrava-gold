@@ -1,5 +1,4 @@
 import { StoreProvider } from "@/context/StoreContext";
-import { LiveGoldBar } from "@/components/LiveGoldBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MobileMenu } from "@/components/MobileMenu";
@@ -19,7 +18,6 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
     <div className="min-h-screen flex flex-col bg-surface-page text-alukas-body">
       <StoreProvider categories={categories}>
         {/* Injected right after <body> — matches alukas-child wp_body_open hook */}
-        <LiveGoldBar />
         <div id="page" className="pls-site-wrapper flex-1 flex flex-col">
           <Header />
           <main className="flex-1">{children}</main>

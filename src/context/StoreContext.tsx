@@ -27,7 +27,7 @@ interface StoreContextValue {
   setQuickViewProduct: (product: Product | null) => void;
   goldRate: GoldRatePayload | null;
   goldLoading: boolean;
-  refreshGoldRate: () => Promise<void>;
+  refreshGoldRate: () => Promise<boolean>;
 }
 
 interface CartLine {
@@ -41,7 +41,8 @@ const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 const CART_STORAGE_KEY = "mehrava_cart_v2";
 const WISHLIST_STORAGE_KEY = "mehrava_wishlist_v2";
 const LEGACY_STORAGE_KEYS = ["mehrava_cart_v1", "mehrava_wishlist_v1"];
-const GOLD_REFRESH_MS = 300_000; // 5 minutes (matches mehrava_gold_front.refresh_every = 300)
+const GOLD_REFRESH_MS = 300_000; // 5 minutes while a rate is showing
+const GOLD_RETRY_MS = 30_000; // 30 seconds while no rate is available, so the bar recovers quickly
 
 function readIds<T>(key: string, isValid: (v: unknown) => v is T): T[] {
   try {
@@ -98,21 +99,33 @@ export function StoreProvider({
     }
   }, [lines, wishlistIds, hydrated]);
 
-  const refreshGoldRate = useCallback(async () => {
+  /** Fetches the rate and says whether one is available. */
+  const refreshGoldRate = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch("/api/gold-price", { cache: "no-store" });
-      if (res.ok) setGoldRate((await res.json()) as GoldRatePayload);
+      if (!res.ok) return false;
+      const payload = (await res.json()) as GoldRatePayload;
+      setGoldRate(payload);
+      return payload.available;
     } catch {
-      // Silently ignore network errors as in front.js
+      return false; // network error: try again soon
     } finally {
       setGoldLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    refreshGoldRate();
-    const interval = setInterval(refreshGoldRate, GOLD_REFRESH_MS);
-    return () => clearInterval(interval);
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const tick = async () => {
+      const available = await refreshGoldRate();
+      if (!stopped) timer = setTimeout(tick, available ? GOLD_REFRESH_MS : GOLD_RETRY_MS);
+    };
+    tick();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [refreshGoldRate]);
 
   // Load current products (and server prices) for everything in the cart and wishlist.

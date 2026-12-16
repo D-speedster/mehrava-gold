@@ -45,7 +45,7 @@ export function HeroSlider() {
 
   return (
     <section className="relative w-full bg-brand-primary overflow-hidden border-b border-alukas-border">
-      <div className="relative h-[420px] sm:h-[500px] lg:h-[560px]">
+      <div className="relative h-[480px] sm:h-[500px] lg:h-[560px]">
         {SLIDES.map((s, idx) => (
           <div
             key={s.id}
@@ -58,32 +58,33 @@ export function HeroSlider() {
               alt={s.title}
               className="w-full h-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-l from-[#062B35]/92 via-[#062B35]/60 to-transparent" />
+            {/* Phones: text sits at the bottom, so fade from the bottom; larger screens: from the text side. */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#062B35] via-[#062B35]/75 to-transparent sm:bg-gradient-to-l sm:from-[#062B35]/92 sm:via-[#062B35]/60" />
           </div>
         ))}
 
         {/* Content */}
-        <div className="relative z-20 pls-container h-full flex items-center">
+        <div className="relative z-20 pls-container h-full flex items-end pb-14 sm:items-center sm:pb-0">
           <div className="max-w-xl text-white">
-            <span className="inline-block px-3 py-1 mb-4 text-xs font-medium bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/45">
+            <span className="inline-block px-3 py-1 mb-3 sm:mb-4 rounded-sm text-[11px] sm:text-xs font-medium bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/45">
               {slide.badge}
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading-bold leading-tight mb-4 text-white">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-heading-bold leading-tight mb-3 sm:mb-4 text-white">
               {slide.title}
             </h1>
-            <p className="text-sm sm:text-base text-brand-text leading-7 mb-7 max-w-lg">
+            <p className="text-xs sm:text-base text-brand-text leading-6 sm:leading-7 mb-5 sm:mb-7 max-w-lg">
               {slide.subtitle}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={slide.ctaHref}
-                className="px-7 py-3 bg-brand-secondary text-brand-primary text-xs sm:text-sm font-bold hover:bg-brand-secondary-light transition-colors"
+                className="px-6 sm:px-7 py-2.5 sm:py-3 rounded-sm bg-brand-secondary text-brand-primary text-xs sm:text-sm font-bold hover:bg-brand-secondary-light transition-colors"
               >
                 {slide.ctaText}
               </Link>
               <Link
                 href={slide.secondaryHref}
-                className="px-7 py-3 border border-brand-secondary/60 text-white text-xs sm:text-sm font-medium hover:bg-brand-secondary hover:text-brand-primary transition-colors"
+                className="px-6 sm:px-7 py-2.5 sm:py-3 rounded-sm border border-brand-secondary/60 text-white text-xs sm:text-sm font-medium hover:bg-brand-secondary hover:text-brand-primary transition-colors"
               >
                 {slide.secondaryText}
               </Link>

@@ -101,7 +101,7 @@ export function MobileMenu() {
                       <img
                         src={cat.image}
                         alt={cat.name}
-                        className="w-8 h-8 rounded-full object-cover border border-brand-secondary/40 bg-white"
+                        className="w-8 h-8 rounded-full object-cover border border-brand-secondary/40 bg-black"
                       />
                       <span>{cat.name}</span>
                     </span>

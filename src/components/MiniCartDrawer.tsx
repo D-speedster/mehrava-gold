@@ -70,7 +70,7 @@ export function MiniCartDrawer() {
                     <Link
                       href={`/product/${product.slug}`}
                       onClick={() => setMiniCartOpen(false)}
-                      className="w-16 h-16 bg-white shrink-0 overflow-hidden"
+                      className="w-16 h-16 rounded bg-black shrink-0 overflow-hidden"
                     >
                       <img
                         src={product.image}

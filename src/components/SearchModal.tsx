@@ -88,7 +88,7 @@ export function SearchModal() {
                     <img
                       src={p.image}
                       alt={p.title}
-                      className="w-12 h-12 object-cover bg-white"
+                      className="w-12 h-12 rounded object-cover bg-black"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-medium text-white truncate">
