@@ -127,11 +127,6 @@ h1, h2, h3, h4, .font-heading {
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.pls-product-inner:hover {
-  border-color: rgba(200, 166, 106, 0.45);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
-}
-
 .pls-product-image {
   position: relative;
   overflow: hidden;
@@ -151,16 +146,6 @@ h1, h2, h3, h4, .font-heading {
   transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.6s ease;
 }
 
-.pls-product-inner:hover .pls-product-image .hover-image {
-  opacity: 1;
-  visibility: visible;
-  transform: scale(1.03);
-}
-
-.pls-product-inner:hover .pls-product-image .front-image {
-  transform: scale(1.03);
-}
-
 .pls-product-buttons {
   position: absolute;
   top: 8px;
@@ -174,13 +159,27 @@ h1, h2, h3, h4, .font-heading {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.pls-product-inner:hover .pls-product-buttons {
-  opacity: 1;
-  transform: translateX(0);
+@media (hover: hover) and (pointer: fine) {
+  .pls-product-inner:hover {
+    border-color: rgba(200, 166, 106, 0.45);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+  }
+  .pls-product-inner:hover .pls-product-image .hover-image {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1.03);
+  }
+  .pls-product-inner:hover .pls-product-image .front-image {
+    transform: scale(1.03);
+  }
+  .pls-product-inner:hover .pls-product-buttons {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 /* Touch screens have no hover: keep the buttons visible. */
-@media (max-width: 1023px) {
+@media (hover: none), (max-width: 1023px) {
   .pls-product-buttons {
     opacity: 1;
     transform: translateX(0);
@@ -223,7 +222,6 @@ h1, h2, h3, h4, .font-heading {
     color: #fff;
     background: rgba(4, 30, 37, 0.7);
     border: 1px solid rgba(200, 166, 106, 0.3);
-    backdrop-filter: blur(4px);
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   
@@ -293,13 +291,16 @@ h1, h2, h3, h4, .font-heading {
   transition: box-shadow 0.3s ease, transform 0.2s ease;
 }
 .btn-gold::after {
-  /* A light sweep across the button every few seconds. */
+  /* A light sweep across the button: once after the page loads, then on hover. */
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
   transform: translateX(-120%);
-  animation: gold-sheen 4.5s ease-in-out infinite;
+  animation: gold-sheen 1.4s ease-out 0.8s 1 both;
+}
+@media (hover: hover) {
+  .btn-gold:hover::after { animation: gold-sheen 1.1s ease-out 1 both; }
 }
 .btn-gold:hover {
   box-shadow: 0 10px 30px -8px rgb(var(--rgb-brand-secondary) / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.4);
@@ -329,8 +330,8 @@ h1, h2, h3, h4, .font-heading {
 }
 
 @keyframes gold-sheen {
-  0%, 60% { transform: translateX(-120%); }
-  100% { transform: translateX(120%); }
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
 }
 
 /* Horizontal product rails: swipe on phones, snap to cards. */
@@ -360,8 +361,39 @@ h1, h2, h3, h4, .font-heading {
   .rail { grid-auto-columns: calc((100% - 3 * 1.25rem) / 4); margin-inline: 0; padding-inline: 0; }
 }
 
+/* ───────── Overlays: drawers, search, quick view (state from useOverlay) ─────────
+   Only opacity and transform animate, so phones keep it on the GPU at 60fps.
+   No backdrop blur: it is expensive on mid-range Android phones. */
+.ov-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(1 16 20 / 0.66);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.ov-root[data-state="open"] .ov-backdrop { opacity: 1; }
+
+.ov-panel-start,
+.ov-panel-end,
+.ov-drop,
+.ov-pop {
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease;
+  will-change: transform;
+}
+/* RTL: the start side is the right edge. */
+.ov-root[data-state="closed"] .ov-panel-start { transform: translateX(100%); }
+.ov-root[data-state="closed"] .ov-panel-end { transform: translateX(-100%); }
+.ov-root[data-state="closed"] .ov-drop { transform: translateY(-14px); opacity: 0; }
+.ov-root[data-state="closed"] .ov-pop { transform: translateY(10px) scale(0.97); opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
-  .btn-gold::after { animation: none; }
+  .btn-gold::after { animation: none !important; }
+  .ov-backdrop,
+  .ov-panel-start,
+  .ov-panel-end,
+  .ov-drop,
+  .ov-pop { transition-duration: 0.01ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 
 /* Horizontal scrollers (tabs, chips) without a visible scrollbar */

@@ -1,10 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag, X } from "lucide-react";
 import { formatPrice } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
+import { useOverlay } from "@/hooks/useOverlay";
+import type { Product } from "@/types/product";
 
 export function QuickViewModal() {
   const {
@@ -15,15 +17,21 @@ export function QuickViewModal() {
     isInWishlist,
   } = useStore();
 
-  if (!quickViewProduct) return null;
+  // Keep showing the last product while the window animates closed.
+  const lastRef = useRef<Product | null>(null);
+  if (quickViewProduct) lastRef.current = quickViewProduct;
+  const product = quickViewProduct ?? lastRef.current;
+  const { mounted, state } = useOverlay(!!quickViewProduct, () => setQuickViewProduct(null));
+  if (!mounted || !product) return null;
 
-  const wished = isInWishlist(quickViewProduct.id);
-  const { price } = quickViewProduct;
+  const wished = isInWishlist(product.id);
+  const { price } = product;
   const priceLabel = formatPrice(price);
 
   return (
-    <div className="fixed inset-0 z-[85] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-      <div className="bg-brand-primary text-white w-full max-w-3xl shadow-2xl border border-brand-secondary/35 relative grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+    <div data-state={state} className="ov-root fixed inset-0 z-[85] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={product.title}>
+      <div className="ov-backdrop" onClick={() => setQuickViewProduct(null)} />
+      <div className="ov-pop bg-brand-primary text-white w-full max-w-3xl max-h-[90svh] overflow-y-auto rounded-2xl shadow-2xl border border-brand-secondary/25 relative grid grid-cols-1 md:grid-cols-2">
         <button
           type="button"
           onClick={() => setQuickViewProduct(null)}
@@ -35,8 +43,8 @@ export function QuickViewModal() {
 
         <div className="bg-black aspect-square">
           <img
-            src={quickViewProduct.image}
-            alt={quickViewProduct.title}
+            src={product.image}
+            alt={product.title}
             className="w-full h-full object-cover"
           />
         </div>
@@ -44,20 +52,20 @@ export function QuickViewModal() {
         <div className="p-6 flex flex-col justify-between">
           <div>
             <div className="text-xs text-brand-secondary font-medium mb-1">
-              {quickViewProduct.category}
+              {product.category}
             </div>
             <h2 className="text-lg font-heading-bold text-white mb-2">
-              {quickViewProduct.title}
+              {product.title}
             </h2>
             <div className="text-xs text-alukas-muted mb-4">
-              کد محصول: <span className="font-mono text-brand-text">{quickViewProduct.sku}</span>
+              کد محصول: <span className="font-mono text-brand-text">{product.sku}</span>
             </div>
 
-            {quickViewProduct.weightText && (
+            {product.weightText && (
               <div className="p-3 bg-brand-primary-dark border border-alukas-border text-xs mb-4">
                 <span className="text-alukas-muted">وزن حدودی: </span>
                 <span className="font-bold text-brand-secondary">
-                  {quickViewProduct.weightText}
+                  {product.weightText}
                 </span>
               </div>
             )}
@@ -88,7 +96,7 @@ export function QuickViewModal() {
               <button
                 type="button"
                 onClick={() => {
-                  addToCart(quickViewProduct);
+                  addToCart(product);
                   setQuickViewProduct(null);
                 }}
                 className="flex-1 py-2.5 bg-brand-secondary text-brand-primary text-xs font-bold hover:bg-brand-secondary-light transition-colors flex items-center justify-center gap-2"
@@ -98,7 +106,7 @@ export function QuickViewModal() {
               </button>
               <button
                 type="button"
-                onClick={() => toggleWishlist(quickViewProduct.id)}
+                onClick={() => toggleWishlist(product.id)}
                 className={`px-3.5 border border-alukas-border flex items-center justify-center transition-colors ${
                   wished
                     ? "text-red-400 border-red-400/40 bg-red-950/30"
@@ -110,7 +118,7 @@ export function QuickViewModal() {
               </button>
             </div>
             <Link
-              href={`/product/${quickViewProduct.slug}`}
+              href={`/product/${product.slug}`}
               onClick={() => setQuickViewProduct(null)}
               className="block text-center text-xs text-brand-secondary hover:text-white underline underline-offset-4 py-1"
             >

@@ -16,6 +16,8 @@ export default async function ShopPage({
   const [params, products, categories] = await Promise.all([searchParams, listProducts(), listCategories()]);
   return (
     <ArchiveView
+      // A new search from the header must reset the shop's filters, also when already on /shop.
+      key={`${params.q ?? ""}|${params.sort ?? ""}`}
       products={products}
       categories={categories}
       totalCount={products.length}

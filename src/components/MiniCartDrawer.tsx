@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatTomanFa, toPersianDigits } from "@/lib/persian";
 import { formatPriceShort, priceFrom } from "@/lib/price";
 import { useStore } from "@/context/StoreContext";
+import { useOverlay } from "@/hooks/useOverlay";
 
 export function MiniCartDrawer() {
   const {
@@ -16,7 +17,8 @@ export function MiniCartDrawer() {
     removeFromCart,
   } = useStore();
 
-  if (!isMiniCartOpen) return null;
+  const { mounted, state } = useOverlay(isMiniCartOpen, () => setMiniCartOpen(false));
+  if (!mounted) return null;
 
   const totalEstimate = cart.reduce(
     (sum, item) => sum + (priceFrom(item.product.price) ?? 0) * item.quantity,
@@ -24,12 +26,9 @@ export function MiniCartDrawer() {
   );
 
   return (
-    <div className="fixed inset-0 z-[75] flex justify-end">
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
-        onClick={() => setMiniCartOpen(false)}
-      />
-      <aside className="relative z-10 w-96 max-w-[90vw] bg-brand-primary text-white h-full flex flex-col shadow-2xl border-r border-alukas-border">
+    <div data-state={state} className="ov-root fixed inset-0 z-[75] flex justify-end" role="dialog" aria-modal="true" aria-label="سبد خرید">
+      <div className="ov-backdrop" onClick={() => setMiniCartOpen(false)} />
+      <aside className="ov-panel-end relative z-10 w-96 max-w-[90vw] bg-brand-primary text-white h-full flex flex-col shadow-2xl border-r border-alukas-border">
         <div className="flex items-center justify-between px-5 py-4 border-b border-alukas-border bg-brand-primary-dark">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-brand-secondary" />
@@ -55,7 +54,7 @@ export function MiniCartDrawer() {
               <Link
                 href="/shop"
                 onClick={() => setMiniCartOpen(false)}
-                className="px-6 py-2.5 bg-brand-secondary text-brand-primary text-xs font-bold hover:bg-brand-secondary-light transition-colors"
+                className="btn-gold h-11 px-7 text-sm"
               >
                 مشاهده محصولات فروشگاه
               </Link>
@@ -154,14 +153,14 @@ export function MiniCartDrawer() {
               <Link
                 href="/cart"
                 onClick={() => setMiniCartOpen(false)}
-                className="py-2.5 text-center border border-brand-secondary text-brand-secondary text-xs font-medium hover:bg-brand-secondary hover:text-brand-primary transition-colors"
+                className="btn-ghost h-11 text-sm"
               >
                 مشاهده سبد خرید
               </Link>
               <Link
-                href="/cart?checkout=demo"
+                href="/cart"
                 onClick={() => setMiniCartOpen(false)}
-                className="py-2.5 text-center bg-brand-secondary text-brand-primary text-xs font-bold hover:bg-brand-secondary-light transition-colors"
+                className="btn-gold h-11 text-sm"
               >
                 ثبت پیش‌سفارش
               </Link>

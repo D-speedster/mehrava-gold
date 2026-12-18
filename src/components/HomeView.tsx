@@ -15,17 +15,18 @@ interface HomeViewProps {
   featured: Product[];
 }
 
-function SectionHead({ eyebrow, title, href, linkText = "مشاهده همه" }: {
-  eyebrow: string;
+function SectionHead({ title, note, href, linkText = "مشاهده همه" }: {
   title: string;
+  /** One plain line under the title, only when it tells the visitor something. */
+  note?: string;
   href?: string;
   linkText?: string;
 }) {
   return (
     <div className="flex items-end justify-between gap-4 mb-5 sm:mb-8">
       <div>
-        <span className="eyebrow mb-1">{eyebrow}</span>
-        <h2 className="text-gold font-heading-bold text-xl sm:text-[28px]">{title}</h2>
+        <h2 className="font-heading-bold text-xl text-white sm:text-[26px]">{title}</h2>
+        {note && <p className="mt-1 text-xs text-alukas-muted sm:text-[13px]">{note}</p>}
       </div>
       {href && (
         <Link
@@ -41,8 +42,8 @@ function SectionHead({ eyebrow, title, href, linkText = "مشاهده همه" }:
 }
 
 const BANNERS = [
-  { href: "/product-category/ست-و-مجموعه", image: "/images/brand/promo-set.jpg", eyebrow: "هدیه و مجلس", title: "ست‌های ظریف" },
-  { href: "/product-category/دستبند-و-النگو", image: "/images/brand/promo-bracelet.jpg", eyebrow: "استایل روزمره", title: "دستبند و النگو" },
+  { href: "/product-category/ست-و-مجموعه", image: "/images/brand/promo-set.jpg", title: "ست و مجموعه" },
+  { href: "/product-category/دستبند-و-النگو", image: "/images/brand/promo-bracelet.jpg", title: "دستبند و النگو" },
 ];
 
 export function HomeView({ categories, lightGold, lightMaxGrams, featured }: HomeViewProps) {
@@ -53,7 +54,7 @@ export function HomeView({ categories, lightGold, lightMaxGrams, featured }: Hom
       {/* Categories — round tiles, one swipeable row on phones */}
       <section className="gold-glow pt-10 pb-8 sm:pt-14 sm:pb-12">
         <div className="pls-container">
-          <div className="flex gap-4 overflow-x-auto no-scrollbar -mx-[15px] px-[15px] sm:justify-center sm:gap-10 sm:mx-0 sm:px-0">
+          <div className="flex gap-4 overflow-x-auto overscroll-x-contain no-scrollbar -mx-[15px] px-[15px] sm:justify-center sm:gap-10 sm:mx-0 sm:px-0">
             {categories.map((cat) => (
               <Link
                 key={cat.slug}
@@ -82,8 +83,8 @@ export function HomeView({ categories, lightGold, lightMaxGrams, featured }: Hom
         <section className="py-8 sm:py-12">
           <div className="pls-container">
             <SectionHead
-              eyebrow={`تا ${toPersianDigits(lightMaxGrams)} گرم · طلای ۱۸ عیار`}
               title="طلای سبک"
+              note={`قطعه‌های ۱۸ عیار تا ${toPersianDigits(lightMaxGrams)} گرم، از سبک‌ترین`}
               href="/shop?sort=light"
             />
             <div className="rail">
@@ -112,7 +113,6 @@ export function HomeView({ categories, lightGold, lightMaxGrams, featured }: Hom
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark/90 via-brand-primary-dark/20 to-transparent" />
               <div className="absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-6">
-                <span className="eyebrow">{b.eyebrow}</span>
                 <span className="flex items-center justify-between gap-2">
                   <span className="font-heading-bold text-[15px] text-white sm:text-2xl">{b.title}</span>
                   <ArrowLeft className="h-4 w-4 shrink-0 text-brand-secondary transition-transform group-hover:-translate-x-1" />
@@ -127,7 +127,7 @@ export function HomeView({ categories, lightGold, lightMaxGrams, featured }: Hom
       {featured.length > 0 && (
         <section className="py-8 sm:py-12">
           <div className="pls-container">
-            <SectionHead eyebrow="انتخاب گالری" title="منتخب مهرآوا" href="/shop" />
+            <SectionHead title="منتخب مهرآوا" href="/shop" />
             <div className="rail">
               {featured.map((p) => (
                 <ProductCard key={p.id} product={p} />
@@ -141,17 +141,16 @@ export function HomeView({ categories, lightGold, lightMaxGrams, featured }: Hom
       <section className="pt-8 pb-14 sm:pt-12 sm:pb-20">
         <div className="pls-container">
           <div className="gold-glow relative overflow-hidden rounded-2xl border border-brand-secondary/20 bg-brand-primary-dark px-5 py-8 text-center sm:px-12 sm:py-14">
-            <span className="eyebrow mb-2">بدون واسطه · بر اساس نرخ روز</span>
-            <h2 className="text-gold font-heading-bold text-xl sm:text-3xl mb-3">طلای خود را به ما بفروشید</h2>
+            <h2 className="font-heading-bold text-xl text-white sm:text-3xl mb-3">طلای خود را به مهرآوا بفروشید</h2>
             <p className="mx-auto mb-6 max-w-md text-[13px] leading-7 text-brand-text/80 sm:text-sm">
-              ثبت آنلاین درخواست، کارشناسی سریع و تسویه فوری در گالری مهرآوا.
+              مشخصات و عکس طلایتان را بفرستید؛ کارشناسان مهرآوا قیمت پیشنهادی را بر اساس نرخ روز به شما اعلام می‌کنند.
             </p>
             <div className="flex items-center justify-center gap-3">
               <Link href="/sell-used-gold" className="btn-gold h-11 px-7 text-sm">
-                ثبت درخواست
+                ثبت درخواست فروش
               </Link>
               <Link href="/contact" className="btn-ghost h-11 px-5 text-sm">
-                مشاوره
+                تماس با ما
               </Link>
             </div>
           </div>

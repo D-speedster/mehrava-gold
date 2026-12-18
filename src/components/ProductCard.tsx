@@ -98,7 +98,7 @@ export function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
       <div className="pls-product-inner h-full">
         <div className="pls-product-image">
           {badge && (
-            <span className="absolute top-2 right-2 z-10 pointer-events-none rounded-sm bg-black/60 px-2 py-0.5 text-[10px] font-medium text-brand-secondary backdrop-blur-sm">
+            <span className="absolute top-2 right-2 z-10 pointer-events-none rounded-sm bg-black/75 px-2 py-0.5 text-[10px] font-medium text-brand-secondary">
               {badge}
             </span>
           )}

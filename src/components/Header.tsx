@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -12,7 +12,6 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
-import { useProductSearch } from "@/hooks/useProductSearch";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
 import { HeaderRate } from "@/components/HeaderRate";
@@ -43,38 +42,34 @@ export function Header() {
 
   const [isSticked, setIsSticked] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
-  const [inlineQuery, setInlineQuery] = useState("");
-  const [inlineCategory, setInlineCategory] = useState("all");
-  const [showInlineResults, setShowInlineResults] = useState(false);
-  const searchBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      setIsSticked(window.scrollY > 200);
+      const next = window.scrollY > 200;
+      setIsSticked((prev) => (prev === next ? prev : next));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // "/" or Ctrl+K opens search on desktop, as on most modern shops.
   useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (
-        searchBoxRef.current &&
-        !searchBoxRef.current.contains(e.target as Node)
-      ) {
-        setShowInlineResults(false);
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        setSearchOpen(true);
       }
     };
-    document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, []);
-
-  const { results: inlineResults, loading: inlineLoading } = useProductSearch(inlineQuery, inlineCategory, 6, 2);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setSearchOpen]);
 
   return (
     <header
       id="header"
-      className="pls-site-header header-1 pls-mobile-header-1 header-sticky bg-brand-primary text-white border-b border-alukas-border"
+      // Phones: plain CSS sticky (no layout jump). Desktop: only the main row sticks, see below.
+      className="pls-site-header sticky top-0 z-50 lg:static bg-brand-primary text-white border-b border-alukas-border"
     >
       {/* Topbar — Desktop (Darker Teal #041E25) */}
       {site.header.showTopbar && (
@@ -119,110 +114,26 @@ export function Header() {
           isSticked ? "pls-header-sticked" : ""
         }`}
       >
-        <div className="pls-container grid grid-cols-12 items-center py-3.5 gap-4">
-          {/* Right col in RTL: Inline Ajax Search */}
-          <div className="col-span-4 relative" ref={searchBoxRef}>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (inlineQuery.trim()) {
-                  window.location.href = `/shop?q=${encodeURIComponent(
-                    inlineQuery.trim()
-                  )}`;
-                }
-              }}
-              className="flex items-center border border-brand-secondary/35 bg-brand-primary-dark/80 focus-within:border-brand-secondary transition-colors"
-            >
-              <select
-                aria-label="دسته‌بندی جستجو"
-                value={inlineCategory}
-                onChange={(e) => setInlineCategory(e.target.value)}
-                className="text-xs text-brand-text bg-brand-primary-dark px-2.5 py-2 border-l border-brand-secondary/25 outline-none cursor-pointer"
-              >
-                <option value="all">همه دسته‌ها</option>
-                {categories.map((c) => (
-                  <option key={c.slug} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="search"
-                value={inlineQuery}
-                onFocus={() => setShowInlineResults(true)}
-                onChange={(e) => {
-                  setInlineQuery(e.target.value);
-                  setShowInlineResults(true);
-                }}
-                placeholder="جستجوی محصول، کد یا دسته‌بندی..."
-                className="flex-1 text-xs px-3 py-2 bg-transparent outline-none text-white placeholder:text-alukas-muted"
-              />
-              <button
-                type="submit"
-                aria-label="جستجو"
-                className="px-3 py-2 text-brand-secondary hover:text-white transition-colors"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            </form>
+        <div className="pls-container flex items-center gap-8 py-3">
+          <Link href="/" className="shrink-0">
+            <img src="/images/brand/logo.png" alt="گالری طلا و جواهر مهرآوا" className="h-11 w-auto object-contain" />
+          </Link>
 
-            {showInlineResults && inlineQuery.trim().length >= 2 && (
-              <div className="absolute right-0 left-0 top-full mt-1 bg-brand-primary-dark border border-brand-secondary/35 shadow-2xl z-50 max-h-96 overflow-y-auto">
-                {inlineResults.length === 0 ? (
-                  <div className="p-4 text-xs text-alukas-muted text-center">
-                    {inlineLoading ? "در حال جستجو..." : `محصولی با عبارت «${inlineQuery}» یافت نشد.`}
-                  </div>
-                ) : (
-                  <div className="divide-y divide-alukas-border">
-                    {inlineResults.map((p) => (
-                      <Link
-                        key={p.id}
-                        href={`/product/${p.slug}`}
-                        onClick={() => setShowInlineResults(false)}
-                        className="flex items-center gap-3 p-2.5 hover:bg-surface-elevated transition-colors"
-                      >
-                        <img
-                          src={p.image}
-                          alt={p.title}
-                          className="w-12 h-12 rounded object-cover bg-black shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-xs font-medium text-white truncate">
-                            {p.title}
-                          </div>
-                          <div className="text-[11px] text-alukas-muted flex items-center gap-2 mt-0.5">
-                            <span className="text-brand-secondary">{p.category}</span>
-                            {p.weightText && <span>· {p.weightText}</span>}
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                    <Link
-                      href={`/shop?q=${encodeURIComponent(inlineQuery.trim())}`}
-                      onClick={() => setShowInlineResults(false)}
-                      className="block text-center text-xs py-2.5 text-brand-secondary font-medium hover:bg-surface-elevated"
-                    >
-                      مشاهده همه نتایج جستجو
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          {/* Opens the search panel; a real field look, so it reads as search at a glance. */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="group flex h-11 flex-1 max-w-xl mx-auto items-center gap-3 rounded-full border border-brand-secondary/25 bg-brand-primary-dark/70 px-4 text-right transition-colors hover:border-brand-secondary/60"
+          >
+            <Search className="h-4 w-4 text-brand-secondary" />
+            <span className="flex-1 text-[13px] text-alukas-muted group-hover:text-brand-text">
+              جستجوی انگشتر، گردنبند یا کد محصول
+            </span>
+            <kbd className="rounded border border-alukas-border px-1.5 py-0.5 font-sans text-[11px] text-alukas-muted">/</kbd>
+          </button>
 
-          {/* Center col: Logo */}
-          <div className="col-span-4 flex justify-center">
-            <Link href="/" className="inline-flex items-center">
-              <img
-                src="/images/brand/logo.png"
-                alt="گالری طلا و جواهر مهرآوا"
-                className="h-12 w-auto object-contain"
-              />
-            </Link>
-          </div>
-
-          {/* Left col in RTL: Account, Wishlist, Cart */}
-          <div className="col-span-4 flex items-center justify-end gap-5 text-white">
+          {/* Left in RTL: live rate, account, wishlist, cart */}
+          <div className="flex shrink-0 items-center gap-5 text-white">
             {headerRateEnabled && <HeaderRate />}
 
             <Link
@@ -263,6 +174,9 @@ export function Header() {
           </div>
         </div>
       </div>
+
+      {/* Holds the main row's place while it is fixed, so the page does not jump. */}
+      {isSticked && <div aria-hidden className="hidden lg:block h-[68px]" />}
 
       {/* Navigation Bar — Desktop (Deep Teal #062B35) */}
       <div className="pls-header-navigation hidden lg:block border-t border-alukas-border bg-brand-primary">
@@ -354,8 +268,8 @@ export function Header() {
 
       {/* Mobile Header */}
       <div
-        className={`pls-header-mobile flex flex-wrap lg:hidden items-center justify-between px-4 py-3 bg-brand-primary text-white ${
-          isSticked ? "pls-header-sticked" : ""
+        className={`pls-header-mobile flex flex-wrap lg:hidden items-center justify-between px-4 py-2.5 bg-brand-primary text-white transition-shadow duration-300 ${
+          isSticked ? "shadow-[0_8px_24px_rgba(0,0,0,0.35)]" : ""
         }`}
       >
         <div className="flex items-center gap-3">

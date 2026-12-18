@@ -5,6 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { toPersianDigits } from "@/lib/persian";
 import { useStore } from "@/context/StoreContext";
+import { useOverlay } from "@/hooks/useOverlay";
 
 const MOBILE_MAIN_LINKS = [
   { label: "صفحه اصلی", href: "/" },
@@ -20,15 +21,13 @@ export function MobileMenu() {
   const { isMobileMenuOpen, setMobileMenuOpen, categories } = useStore();
   const [activeTab, setActiveTab] = useState<"menu" | "categories">("menu");
 
-  if (!isMobileMenuOpen) return null;
+  const { mounted, state } = useOverlay(isMobileMenuOpen, () => setMobileMenuOpen(false));
+  if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex">
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
-        onClick={() => setMobileMenuOpen(false)}
-      />
-      <aside className="relative z-10 w-80 max-w-[85vw] bg-brand-primary text-white h-full flex flex-col shadow-2xl border-l border-alukas-border">
+    <div data-state={state} className="ov-root fixed inset-0 z-[70] flex" role="dialog" aria-modal="true" aria-label="منو">
+      <div className="ov-backdrop" onClick={() => setMobileMenuOpen(false)} />
+      <aside className="ov-panel-start relative z-10 w-80 max-w-[85vw] bg-brand-primary text-white h-full flex flex-col shadow-2xl border-l border-alukas-border">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-alukas-border bg-brand-primary-dark text-white">
           <img

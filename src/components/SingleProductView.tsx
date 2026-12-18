@@ -78,7 +78,7 @@ export function SingleProductView({ product, related }: SingleProductViewProps) 
               className="w-full h-full object-cover"
             />
             {product.isNew && (
-              <span className="absolute top-3 right-3 rounded-sm px-2.5 py-1 text-xs font-medium bg-black/60 text-brand-secondary backdrop-blur-sm">
+              <span className="absolute top-3 right-3 rounded-sm px-2.5 py-1 text-xs font-medium bg-black/75 text-brand-secondary">
                 جدید
               </span>
             )}

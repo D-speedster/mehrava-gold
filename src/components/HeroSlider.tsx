@@ -7,10 +7,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 const SLIDES = [
   {
     id: 1,
-    badge: "کلکسیون ویژه مهرآوا",
-    title: "درخشش اصیل طلای ۱۸ عیار",
+    badge: "گالری طلا و جواهر مهرآوا",
+    title: "طلای ۱۸ عیار با قیمت نرخ روز",
     subtitle:
-      "طلای ۱۸ عیار سبک و ظریف، با فاکتور رسمی و قیمت بر اساس نرخ لحظه‌ای",
+      "قیمت هر قطعه از وزن و نرخ لحظه‌ای طلا حساب می‌شود و با فاکتور رسمی تحویل می‌گیرید.",
     ctaText: "مشاهده کلکسیون",
     ctaHref: "/shop",
     secondaryText: "ست‌ها",
@@ -19,10 +19,10 @@ const SLIDES = [
   },
   {
     id: 2,
-    badge: "ظرافت بی‌همتا",
-    title: "انگشترهای خاص و مجلسی",
+    badge: "گالری طلا و جواهر مهرآوا",
+    title: "انگشتر، از روزمره تا مجلسی",
     subtitle:
-      "انگشترهای سبک و خاص طلای ۱۸ عیار برای هر روز و هر مجلس",
+      "انگشترهای سبک برای هر روز و مدل‌های نگین‌دار برای مهمانی، همه طلای ۱۸ عیار.",
     ctaText: "مشاهده انگشترها",
     ctaHref: "/product-category/انگشتر",
     secondaryText: "فروش طلا",
@@ -59,13 +59,16 @@ export function HeroSlider() {
           <div
             key={s.id}
             aria-hidden={idx !== current}
-            className={`absolute inset-0 transition-opacity duration-1000 ${idx === current ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-0 transition-opacity duration-700 ease-out ${idx === current ? "opacity-100" : "opacity-0"}`}
           >
             <img
               src={s.image}
               alt=""
-              className={`w-full h-full object-cover object-center transition-transform duration-[7000ms] ease-out ${
-                idx === current ? "scale-105" : "scale-100"
+              decoding="async"
+              fetchPriority={idx === 0 ? "high" : "low"}
+              // Slow zoom only from tablets up; on phones it competes with the swipe.
+              className={`w-full h-full object-cover object-center md:transition-transform md:duration-[7000ms] md:ease-out ${
+                idx === current ? "md:scale-105" : "md:scale-100"
               }`}
             />
           </div>
@@ -73,10 +76,10 @@ export function HeroSlider() {
         {/* Phones: fade from the bottom where the text sits; larger screens: from the text side. */}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-primary-dark via-brand-primary-dark/60 to-transparent sm:bg-gradient-to-l sm:from-brand-primary-dark/95 sm:via-brand-primary-dark/55" />
         {/* Warm light behind the headline */}
-        <div className="pointer-events-none absolute -bottom-24 right-0 h-72 w-72 rounded-full bg-brand-secondary/20 blur-3xl sm:top-1/3 sm:bottom-auto" />
+        <div className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 bg-[radial-gradient(closest-side,rgb(var(--rgb-brand-secondary)/0.22),transparent)] sm:top-1/3 sm:bottom-auto" />
 
         <div className="relative z-10 pls-container h-full flex items-end pb-16 sm:items-center sm:pb-0">
-          <div key={slide.id} className="max-w-xl animate-[fadeUp_0.8s_ease-out]">
+          <div key={slide.id} className="max-w-xl animate-[fadeUp_0.6s_cubic-bezier(0.22,1,0.36,1)_both]">
             <span className="eyebrow mb-2">{slide.badge}</span>
             <h1 className="text-gold font-heading-bold text-[28px] leading-[1.35] sm:text-5xl sm:leading-tight mb-3">
               {slide.title}
