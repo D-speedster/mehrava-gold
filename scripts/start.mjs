@@ -65,6 +65,16 @@ function isPortOpen(port) {
   });
 }
 
+/** True when the site answers its health check (not just an open port). */
+async function isSiteUp() {
+  try {
+    const res = await fetch(`${SITE_URL}/api/health`, { signal: AbortSignal.timeout(5000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 function openBrowser() {
   spawn("cmd", ["/c", "start", "", SITE_URL], { detached: true, stdio: "ignore" }).unref();
 }
@@ -78,9 +88,15 @@ async function main() {
   ok(`Node.js ${process.versions.node}`);
 
   if (await isPortOpen(PORT)) {
-    step(`Site is already running on ${SITE_URL}`);
-    openBrowser();
-    return;
+    if (await isSiteUp()) {
+      step(`Site is already running on ${SITE_URL}`);
+      openBrowser();
+      return;
+    }
+    fail(
+      `Port ${PORT} is busy but the site does not answer (an earlier start may be stuck).`,
+      "Close the other MehrAva window (or end the node.exe process in Task Manager) and run start.cmd again."
+    );
   }
 
   step("Checking environment file");
@@ -99,7 +115,13 @@ async function main() {
   }
 
   step("Preparing database");
-  run("npx prisma generate");
+  // npm ci already generates the client; regenerate only after a schema change (the engine file
+  // cannot be replaced while another copy of the site has it open).
+  if (mtime("prisma/schema.prisma") > mtime("node_modules/.prisma/client/index.js")) {
+    run("npx prisma generate");
+  } else {
+    ok("database client is up to date");
+  }
   run("npx prisma migrate deploy", "Make sure PostgreSQL is running and DATABASE_URL in .env is correct (see README).");
 
   const { PrismaClient } = await import("@prisma/client");
@@ -121,7 +143,11 @@ async function main() {
   }
 
   step(`Starting site on ${SITE_URL} (close this window to stop it)`);
-  const server = spawn(`npx next start -p ${PORT}`, SHELL);
+  // The server writes to a pipe, not straight to the console: a click in the console window
+  // (QuickEdit selection) pauses console output, and that must not freeze the site with it.
+  const server = spawn(`npx next start -p ${PORT}`, { shell: true, stdio: ["ignore", "pipe", "pipe"] });
+  server.stdout.on("data", (d) => process.stdout.write(d));
+  server.stderr.on("data", (d) => process.stderr.write(d));
   server.on("exit", (code) => process.exit(code ?? 0));
 
   for (let i = 0; i < 60; i++) {

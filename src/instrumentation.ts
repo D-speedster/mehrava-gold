@@ -9,7 +9,8 @@ export function register() {
   if (missing.length > 0) {
     throw new Error(`[mehrava] Missing required environment variables: ${missing.join(", ")} (see .env.example)`);
   }
-  if (!/^https:\/\//.test(process.env.SITE_URL!.trim())) {
+  const url = process.env.SITE_URL!.trim();
+  if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url)) {
     console.warn("[mehrava] SITE_URL should start with https:// in production.");
   }
   if (!process.env.MEHRAVA_GOLD_API_TOKEN?.trim()) {
